@@ -5,27 +5,33 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 const rounds = [
   {
     title: 'عدّد لاعبين فازوا بالكرة الذهبية للرجال',
-    answers: ['ليونيل ميسي','كريستيانو رونالدو','كريم بنزيما','لوكا مودريتش','زين الدين زيدان','رونالدينيو','كاكا','ريفالدو','أندري شيفتشينكو','بافل نيدفيد']
+    answers: ['ليونيل ميسي','كريستيانو رونالدو','كريم بنزيما','لوكا مودريتش','زين الدين زيدان','رونالدينيو','كاكا','ريفالدو','أندري شيفتشينكو','بافل نيدفيد'],
+    traps: ['نيمار', 'محمد صلاح', 'زلاتان إبراهيموفيتش', 'تييري هنري']
   },
   {
     title: 'عدّد أندية إنجليزية لعبت في الدوري الإنجليزي الممتاز',
-    answers: ['مانشستر يونايتد','ليفربول','أرسنال','تشيلسي','مانشستر سيتي','توتنهام','نيوكاسل','أستون فيلا','إيفرتون','فولهام']
+    answers: ['مانشستر يونايتد','ليفربول','أرسنال','تشيلسي','مانشستر سيتي','توتنهام','نيوكاسل','أستون فيلا','إيفرتون','فولهام'],
+    traps: ['برشلونة', 'بايرن ميونخ', 'سيلتيك', 'رينجرز']
   },
   {
     title: 'سمّ مطاعم وجبات سريعة تقدّم البرغر أو الدجاج',
-    answers: ['ماكدونالدز','كنتاكي','برغر كينغ','هارديز','جوني روكتس','فايف غايز','شيك شاك','بوبايس','وينديز','رايزنغ كينز']
+    answers: ['ماكدونالدز','كنتاكي','برغر كينغ','هارديز','جوني روكتس','فايف غايز','شيك شاك','بوبايس','وينديز','رايزنغ كينز'],
+    traps: ['باسكن روبنز', 'بينك بيري', 'كريسبي كريم', 'سينابون']
   },
   {
     title: 'عدّد مناطق سكنية في الكويت',
-    answers: ['السالمية','حولي','الجابرية','مشرف','الرميثية','بيان','العديلية','قرطبة','الدسمة','اليرموك']
+    answers: ['السالمية','حولي','الجابرية','مشرف','الرميثية','بيان','العديلية','قرطبة','الدسمة','اليرموك'],
+    traps: ['الجفير', 'الخوير', 'الرفاع', 'المحرق']
   },
   {
     title: 'سمّ عواصم أوروبية ممكن تسافر لها',
-    answers: ['لندن','باريس','روما','مدريد','برلين','أمستردام','فيينا','لشبونة','براغ','بودابست']
+    answers: ['لندن','باريس','روما','مدريد','برلين','أمستردام','فيينا','لشبونة','براغ','بودابست'],
+    traps: ['برشلونة', 'ميلان', 'زيورخ', 'إسطنبول']
   },
   {
     title: 'سمّ أنواع أو أشكال المعكرونة الإيطالية',
-    answers: ['سباغيتي','لازانيا','بيني','فيتوتشيني','رافيولي','فوسيلي','لينغويني','فارفالي','تورتيليني','ريغاتوني']
+    answers: ['سباغيتي','لازانيا','بيني','فيتوتشيني','رافيولي','فوسيلي','لينغويني','فارفالي','تورتيليني','ريغاتوني'],
+    traps: ['الرامن', 'الأودون', 'السوبا', 'نودلز الأرز']
   }
 ];
 
@@ -33,9 +39,12 @@ type Room = {
   host: string; invite: string; judge?: string; expires: number;
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
   categories: number[]; names: string[]; round: number; version: number;
-  picks: { index: number; team: number; round: number }[];
+  deadlines: [number, number];
+  picks: { trap?: boolean; index: number; team: number; round: number }[];
 };
 
+const turnDuration = 30_000;
+const deductions = [200, 300, 400, 500];
 const validKey = (key: unknown) => typeof key === 'string' && /^[a-f0-9-]{36}$/.test(key);
 
 export default async function handler(req: IncomingMessage & {body: any}, res: ServerResponse) {
@@ -59,7 +68,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           !names.every(n => typeof n === 'string' && n.trim() && n.length <= 22)) return send(400,{});
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', names, categories, round:0, version:0, picks:[]
+        phase:'waiting', names, categories, round:0, version:0, deadlines:[0,0], picks:[]
       };
       await put(path,JSON.stringify(initial),options);
       return send(200,{invite:initial.invite});
@@ -67,6 +76,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     const current = await get(path,{access:'private',useCache:false});
     if (!current || !current.stream) return send(404,{});
     const state: Room = await new Response(current.stream).json();
+    state.deadlines ??= [0,0];
     if (state.expires < Date.now()) return send(410,{});
     const host = key === state.host;
     const judge = key === state.judge;
@@ -83,12 +93,24 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         state.phase = 'playing';
       } else if (judge && state.phase === 'playing') {
         const last = state.picks.at(-1);
-        if (action === 'award' && Number.isInteger(index) && index >= 0 && index < 10 && [0,1].includes(team)) {
-          if (state.picks.some(p => p.round === state.round && p.index === index)) return send(409,{});
-          state.picks.push({index,team,round:state.round});
+        const now = Date.now();
+        const active = state.deadlines.findIndex(end => end > now);
+        if (action === 'clock' && [0,1].includes(team)) {
+          if (active !== -1 || state.deadlines[team]) return send(409,{});
+          state.deadlines[team] = now + turnDuration;
+        } else if (action === 'endTurn' && active !== -1 && team === active) {
+          state.deadlines[active] = now;
+        } else if (action === 'award' || action === 'trap') {
+          if (active === -1 || team !== active) return send(409,{});
+          const trap = action === 'trap';
+          const size = trap ? deductions.length : rounds[state.categories[state.round]].answers.length;
+          if (!Number.isInteger(index) || index < 0 || index >= size) return send(400,{});
+          if (state.picks.some(p => p.round === state.round && !!p.trap === trap && p.index === index)) return send(409,{});
+          state.picks.push({index,team,round:state.round,trap});
         } else if (action === 'undo' && last?.round === state.round) {
           state.picks.pop();
         } else if (action === 'next') {
+          state.deadlines = [0,0];
           if (state.round + 1 === state.categories.length) state.phase = 'finished';
           else state.round++;
         } else return send(400,{});
@@ -99,15 +121,19 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       await put(path,JSON.stringify(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
     }
     const scores = [0,0];
-    for (const p of state.picks) scores[p.team] += (p.index + 1) * 100;
+    for (const p of state.picks) scores[p.team] += p.trap ? -deductions[p.index] : (p.index + 1) * 100;
     const category = state.categories[state.round];
     const question = rounds[category];
     const open = state.phase === 'playing';
     const cards = open ? question.answers.map((answer,i) => {
-      const pick = state.picks.find(p=>p.round===state.round && p.index===i);
+      const pick = state.picks.find(p=>!p.trap && p.round===state.round && p.index===i);
       return {answer:pick || state.judge===key ? answer : null, team:pick?.team ?? null};
     }) : [];
-    send(200,{phase:state.phase, version:state.version, names:state.names, scores,
+    const traps = open && state.judge === key ? question.traps.map((answer,i) => ({
+      answer, penalty:deductions[i],
+      team:state.picks.find(p=>p.trap && p.round===state.round && p.index===i)?.team ?? null
+    })) : undefined;
+    send(200,{phase:state.phase, traps, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{});

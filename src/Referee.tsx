@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -12,6 +12,9 @@ const categories = [
 ];
 
 type View = {
+  deadlines:number[];
+  serverTime:number;
+  traps?:{answer:string;penalty:number;team:number|null}[];
   category:number;
   phase:'waiting'|'ready'|'playing'|'finished';
   names:string[]; scores:number[]; title:string; round:number; count:number; version:number;
@@ -43,7 +46,22 @@ export default function Referee(){
   const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
   const [selected,setSelected] = useState<number[]>([]);
   const picking = !judge && !session.invite;
-  const [team,setTeam] = useState<number|null>(null);
+  const [now,setNow] = useState(Date.now);
+  const offset = useRef(0);
+  const offsetSample = useRef(0);
+  const inPlay = view?.phase === 'playing';
+  useEffect(()=>{
+    if (!inPlay) return;
+    const tick = () => setNow(Date.now() + offset.current);
+    const interval = window.setInterval(tick,200);
+    document.addEventListener('visibilitychange',tick);
+    return ()=>{
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange',tick);
+    };
+  },[inPlay]);
+  const remaining = (view?.deadlines || []).map(end=>end ? Math.max(0,Math.ceil((end-now)/1000)) : 30);
+  const team = view?.deadlines.findIndex(end=>end>now) ?? -1;
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState('');
   const [qr,setQr] = useState('');
@@ -66,6 +84,10 @@ export default function Referee(){
   }
   function accept(data:View){
     if(live.current!==session) return;
+    if (data.serverTime < offsetSample.current) return;
+    offsetSample.current = data.serverTime;
+    offset.current = data.serverTime - Date.now();
+    setNow(data.serverTime);
     setView(old=>old && old.version>data.version ? old : data);
     setNotice('');
   }
@@ -116,19 +138,20 @@ export default function Referee(){
     setBusy(true);
     try{
       accept(await request(action,extra));
-      setTeam(null);
+
     }catch{
       setNotice('تحقق من النتيجة بعد تحديث الاتصال');
       setRetry(n=>n+1);
     }finally{locked.current=false;setBusy(false)}
   }
   function reset(){
+    offsetSample.current=0;
     localStorage.removeItem(slot);
     setView(undefined); setQr(''); setNotice(''); setCopied(false);
     setSession(newSession());
     setSelected([]);
   }
-  const started=view?.phase==='playing';
+  const started=inPlay;
   const result=view?.phase==='finished';
   const total=view?.cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
@@ -171,18 +194,37 @@ export default function Referee(){
       </section>)}
     {view && (started || result) && <>
       <section className="ref-teams">{view.names.map((n,i)=>
-        <button key={i} className={'score side'+i} disabled={!judge||result||busy} aria-pressed={team===i} onClick={()=>setTeam(i)}><span>{n}</span><strong>{view.scores[i]}</strong></button>)}</section>
+        <button key={i} className={'score side'+i}
+          disabled={!judge || result || busy || team!==-1 || !!view.deadlines[i]}
+          aria-pressed={team===i} onClick={()=>act('clock',{team:i})}>
+          <span>{n}</span>
+          {started && <span className={'ref-time '+(remaining[i]<=5?'urgent':'')}>
+            <Timer size={15}/>{judge && team===-1 && !view.deadlines[i]?'ابدأ ':''}{remaining[i]} ث
+          </span>}
+          <strong dir="ltr">{view.scores[i]}</strong>
+        </button>)}</section>
       {result ? <section className="ref-center"><Trophy size={48}/><h1>{view.scores[0]===view.scores[1]?'تعادل الفريقين':'الفائز · '+view.names[view.scores[0]>view.scores[1]?0:1]}</h1>
         {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
       <><h1>{view.title}</h1>
-        <p>{judge ? (team===null?'اختَر الفريق اللي جاوب، بعدها اضغط على الإجابة':'سجّل الإجابة لـ '+view.names[team]) : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        <p>{judge ? (team!==-1?'الدور على '+view.names[team]:remaining.every(n=>n===0)?'انتهى وقت الفريقين':'اضغط على اسم الفريق لبدء الـ٣٠ ثانية') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
         <section className="ref-cards">{view.cards.map((card,i)=>
-          <button key={i} disabled={!judge||team===null||busy||card.team!==null}
+          <button key={i} disabled={!judge||team===-1||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
             <b>{(i+1)*100}</b><span>{card.answer || <LockKeyhole aria-label="مقفلة" size={17}/>}</span>
             {card.team!==null && <small>{view.names[card.team]}</small>}
           </button>)}</section>
-        {judge && <footer><button disabled={busy||!total} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
+        {judge && view.traps && <section className="ref-traps">
+          <h2><TriangleAlert size={17}/>فخ</h2>
+          <div>{view.traps.map((trap,i)=>
+            <button key={i} disabled={busy||team===-1||trap.team!==null}
+              onClick={()=>act('trap',{index:i,team})}>
+              <span>{trap.answer}</span><b dir="ltr">−{trap.penalty}</b>
+              {trap.team!==null && <small>{view.names[trap.team]}</small>}
+            </button>
+          )}</div>
+        </section>}
+        {judge && <footer><button disabled={busy||(!total && !view.traps?.some(t=>t.team!==null))} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
+          {team!==-1 && <button disabled={busy} onClick={()=>{if(confirm('إنهاء وقت '+view.names[team]+'؟'))act('endTurn',{team})}}>إنهاء الدور</button>}
           <button className="gold" disabled={busy} onClick={()=>{if(total===10||confirm(last?'إنهاء التحدّي وعرض النتيجة؟':'الانتقال للسؤال التالي وإغلاق الخانات المتبقية؟'))act('next')}}>{last?'النتيجة النهائية':'السؤال التالي'}<ArrowLeft size={16}/></button></footer>}
       </>}
     </>}
