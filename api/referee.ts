@@ -8,19 +8,31 @@ const rounds = [
     answers: ['ليونيل ميسي','كريستيانو رونالدو','كريم بنزيما','لوكا مودريتش','زين الدين زيدان','رونالدينيو','كاكا','ريفالدو','أندري شيفتشينكو','بافل نيدفيد']
   },
   {
-    title: 'عدّد دولاً عربية تقع في قارة أفريقيا',
-    answers: ['مصر','المغرب','تونس','الجزائر','ليبيا','السودان','الصومال','موريتانيا','جيبوتي','جزر القمر']
+    title: 'عدّد أندية إنجليزية لعبت في الدوري الإنجليزي الممتاز',
+    answers: ['مانشستر يونايتد','ليفربول','أرسنال','تشيلسي','مانشستر سيتي','توتنهام','نيوكاسل','أستون فيلا','إيفرتون','فولهام']
   },
   {
-    title: 'عدّد منتخبات وصلت إلى نهائي كأس العالم للرجال',
-    answers: ['الأرجنتين','فرنسا','البرازيل','ألمانيا','إيطاليا','إسبانيا','إنجلترا','هولندا','كرواتيا','المجر']
+    title: 'سمّ مطاعم وجبات سريعة تقدّم البرغر أو الدجاج',
+    answers: ['ماكدونالدز','كنتاكي','برغر كينغ','هارديز','جوني روكتس','فايف غايز','شيك شاك','بوبايس','وينديز','رايزنغ كينز']
+  },
+  {
+    title: 'عدّد مناطق سكنية في الكويت',
+    answers: ['السالمية','حولي','الجابرية','مشرف','الرميثية','بيان','العديلية','قرطبة','الدسمة','اليرموك']
+  },
+  {
+    title: 'سمّ عواصم أوروبية ممكن تسافر لها',
+    answers: ['لندن','باريس','روما','مدريد','برلين','أمستردام','فيينا','لشبونة','براغ','بودابست']
+  },
+  {
+    title: 'سمّ أنواع أو أشكال المعكرونة الإيطالية',
+    answers: ['سباغيتي','لازانيا','بيني','فيتوتشيني','رافيولي','فوسيلي','لينغويني','فارفالي','تورتيليني','ريغاتوني']
   }
 ];
 
 type Room = {
   host: string; invite: string; judge?: string; expires: number;
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
-  names: string[]; round: number; version: number;
+  categories: number[]; names: string[]; round: number; version: number;
   picks: { index: number; team: number; round: number }[];
 };
 
@@ -34,15 +46,20 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     res.end(JSON.stringify(data));
   }
   if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) return send(405,{});
-  const { action, room, key, invite, version, index, team, names } = req.body || {};
+  const { action, room, key, invite, version, index, team, names, categories } = req.body || {};
   if (!validKey(room) || !validKey(key)) return send(400,{});
   const path = 'referee/' + room + '.json';
   const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/json'};
   try {
     if (action === 'create') {
+      if (!Array.isArray(categories) || categories.length < 1 || categories.length > rounds.length ||
+          new Set(categories).size !== categories.length ||
+          categories.some(id => !Number.isInteger(id) || id < 0 || id >= rounds.length)) return send(400,{});
+      if (!Array.isArray(names) || names.length !== 2 || names[0] === names[1] ||
+          !names.every(n => typeof n === 'string' && n.trim() && n.length <= 22)) return send(400,{});
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', names:['الفريق الأول','الفريق الثاني'], round:0, version:0, picks:[]
+        phase:'waiting', names, categories, round:0, version:0, picks:[]
       };
       await put(path,JSON.stringify(initial),options);
       return send(200,{invite:initial.invite});
@@ -63,8 +80,6 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     } else if (action !== 'read' && action !== 'join') {
       if (version !== state.version) return send(409,{});
       if (host && action === 'start' && state.phase === 'ready') {
-        if (!Array.isArray(names) || names.length !== 2 || !names.every(n => typeof n === 'string' && n.trim() && n.length <= 22)) return send(400,{});
-        state.names = names;
         state.phase = 'playing';
       } else if (judge && state.phase === 'playing') {
         const last = state.picks.at(-1);
@@ -74,7 +89,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         } else if (action === 'undo' && last?.round === state.round) {
           state.picks.pop();
         } else if (action === 'next') {
-          if (state.round + 1 === rounds.length) state.phase = 'finished';
+          if (state.round + 1 === state.categories.length) state.phase = 'finished';
           else state.round++;
         } else return send(400,{});
       } else return send(403,{});
@@ -85,14 +100,15 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     }
     const scores = [0,0];
     for (const p of state.picks) scores[p.team] += (p.index + 1) * 100;
-    const question = rounds[state.round];
+    const category = state.categories[state.round];
+    const question = rounds[category];
     const open = state.phase === 'playing';
     const cards = open ? question.answers.map((answer,i) => {
       const pick = state.picks.find(p=>p.round===state.round && p.index===i);
       return {answer:pick || state.judge===key ? answer : null, team:pick?.team ?? null};
     }) : [];
     send(200,{phase:state.phase, version:state.version, names:state.names, scores,
-      title:open ? question.title : '', round:state.round, count:rounds.length, cards});
+      title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{});
     send(503,{});

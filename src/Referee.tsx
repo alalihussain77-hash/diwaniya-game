@@ -1,9 +1,18 @@
 import {useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Trophy, Smartphone, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
-import './referee.css';
+import {Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+
+const categories = [
+  {name:'كرة القدم', icon:Volleyball},
+  {name:'الأندية', icon:Shield},
+  {name:'المطاعم', icon:Utensils},
+  {name:'الكويت', icon:MapPin},
+  {name:'السفر', icon:Plane},
+  {name:'الأكل', icon:Soup},
+];
 
 type View = {
+  category:number;
   phase:'waiting'|'ready'|'playing'|'finished';
   names:string[]; scores:number[]; title:string; round:number; count:number; version:number;
   cards:{answer:string|null;team:number|null}[];
@@ -11,7 +20,7 @@ type View = {
 type Session = {room:string; key:string; invite:string};
 const hash = new URLSearchParams(location.hash.slice(1));
 const judge = hash.has('room');
-const slot = judge ? 'referee-'+hash.get('room') : 'arena-session';
+const slot = judge ? 'referee-'+hash.get('room') : 'arena-session-v2';
 const preview = hash.get('pass') || new URLSearchParams(location.search).get('_vercel_share');
 function newSession(): Session {
   return {room:hash.get('room') || crypto.randomUUID(), key:crypto.randomUUID(), invite:hash.get('invite') || ''};
@@ -32,6 +41,8 @@ export default function Referee(){
   const [session,setSession] = useState(getSession);
   const [view,setView] = useState<View>();
   const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
+  const [selected,setSelected] = useState<number[]>([]);
+  const picking = !judge && !session.invite;
   const [team,setTeam] = useState<number|null>(null);
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState('');
@@ -62,16 +73,9 @@ export default function Referee(){
     let disposed=false;
     let timer:number;
     live.current=session;
+    if (picking) return;
     async function connect(){
       try{
-        if(!judge && !session.invite){
-          const {invite}=await request('create');
-          if(disposed) return;
-          const created={...session,invite};
-          localStorage.setItem(slot,JSON.stringify(created));
-          setSession(created);
-          return;
-        }
         if(judge) localStorage.setItem(slot,JSON.stringify(session));
         const data=await request(judge?'join':'read');
         if(disposed) return;
@@ -88,6 +92,24 @@ export default function Referee(){
     timer=window.setTimeout(connect,0);
     return ()=>{disposed=true;clearTimeout(timer)};
   },[session,retry]);
+  async function createRoom(){
+    if (locked.current || !selected.length) return;
+    locked.current=true;
+    setBusy(true);
+    try {
+      const {invite}=await request('create',{categories:selected,names:names.map(n=>n.trim())});
+      const created={...session,invite};
+      localStorage.setItem(slot,JSON.stringify(created));
+      setNotice('');
+      setSession(created);
+    } catch {
+      setNotice('تعذّر تجهيز الرمز، حاول مرة ثانية');
+      setSession(newSession());
+    } finally {
+      locked.current=false;
+      setBusy(false);
+    }
+  }
   async function act(action:string,extra:object={}){
     if(locked.current) return;
     locked.current=true;
@@ -104,6 +126,7 @@ export default function Referee(){
     localStorage.removeItem(slot);
     setView(undefined); setQr(''); setNotice(''); setCopied(false);
     setSession(newSession());
+    setSelected([]);
   }
   const started=view?.phase==='playing';
   const result=view?.phase==='finished';
@@ -111,22 +134,40 @@ export default function Referee(){
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
     <header><b><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
-      <small>{judge?'لوحة الحكم':started?'السؤال '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
-    {notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
+      <small>{judge?'لوحة الحكم':started?categories[view.category].name+' · '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
+    {picking && <section className="ref-picker">
+      <h1>اختاروا الفئات</h1>
+      <p>سؤال واحد لكل فئة، بنفس ترتيب اختياركم</p>
+      <div className="ref-options">{categories.map(({name,icon:Icon},id)=>{
+        const position=selected.indexOf(id);
+        return <button key={id} disabled={busy} aria-pressed={position>=0} onClick={()=>
+          setSelected(position>=0 ? selected.filter(n=>n!==id) : [...selected,id])}>
+          <Icon aria-hidden="true"/>{name}{position>=0 && <b>{position+1}</b>}
+        </button>
+      })}</div>
+      <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
+        <input value={n} disabled={busy} maxLength={22} onFocus={e=>e.target.select()}
+          onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
+      {names[0].trim()===names[1].trim() && <p>اختاروا اسم مختلف لكل فريق</p>}
+      <button className="gold" disabled={busy||!selected.length||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={createRoom}>
+        <QrCode size={19}/>{busy?'جاري التجهيز…':'عرض باركود الحكم'}</button>
+      {notice && <p role="alert">{notice}</p>}
+    </section>}
+    {!picking && notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
       {!judge && <button onClick={reset}>غرفة جديدة</button>}</div>}
-    {!view && !notice && <h2>جاري تجهيز التحدّي…</h2>}
+    {!picking && !view && !notice && <h2>جاري تجهيز التحدّي…</h2>}
     {view && !started && !result && (judge ?
       <section className="ref-center"><Check size={44}/><h1>أنت الحكم</h1><p>بانتظار بدء اللعبة من شاشة الفريقين</p></section> :
-      <section className="ref-lobby">
-        <div className="ref-scan">{waiting ? <>
+      waiting ? <section className="ref-lobby">
+        <div className="ref-scan">
           {qr && <img alt="رمز دخول الحكم" src={qr}/>}
           <button onClick={async()=>{try{await navigator.clipboard.writeText(url); setCopied(true)}catch{window.prompt('انسخ رابط الحكم',url)}}}><Copy size={16}/>{copied?'تم النسخ':'نسخ رابط الحكم'}</button>
-        </> : <><Check size={46}/><h2>تم اختيار الحكم</h2></>}</div>
-        <div><h1>{waiting?'منو الحكم؟':'جاهزين للتحدّي؟'}</h1>
-        <p>{waiting?'خلّ الحكم يمسح الرمز بكاميرا تلفونه.':'الحكم يشوف الإجابات على تلفونه، والفريقين يشوفون الخانات.'}</p>
-        <div className="ref-teams">{names.map((n,i)=><label key={i}>الفريق {i?'الثاني':'الأول'}<input value={n} maxLength={22} onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
-        <button className="gold" disabled={busy||waiting||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={()=>act('start',{names:names.map(n=>n.trim())})}><Smartphone size={18}/>{waiting?'بانتظار الحكم':'ابدأ اللعبة'}</button>
         </div>
+        <div><h1>منو الحكم؟</h1><p>خلّ الحكم يمسح الرمز بكاميرا تلفونه.</p>
+        <button className="ref-back" onClick={reset}>العودة لاختيار الفئات</button></div>
+      </section> : <section className="ref-center" aria-live="polite">
+        <Check size={42}/><h1>تم اختيار الحكم</h1>
+        <button className="gold" disabled={busy} onClick={()=>act('start')}>ابدأ اللعبة<ArrowLeft size={18}/></button>
       </section>)}
     {view && (started || result) && <>
       <section className="ref-teams">{view.names.map((n,i)=>
@@ -138,7 +179,7 @@ export default function Referee(){
         <section className="ref-cards">{view.cards.map((card,i)=>
           <button key={i} disabled={!judge||team===null||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
-            <b>{(i+1)*100}</b><span>{card.answer || <LockKeyhole size={17}/>}</span>
+            <b>{(i+1)*100}</b><span>{card.answer || <LockKeyhole aria-label="مقفلة" size={17}/>}</span>
             {card.team!==null && <small>{view.names[card.team]}</small>}
           </button>)}</section>
         {judge && <footer><button disabled={busy||!total} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
