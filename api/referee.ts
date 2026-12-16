@@ -40,7 +40,7 @@ type Room = {
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
   categories: number[]; names: string[]; round: number; version: number;
   deadlines: [number, number];
-  picks: { trap?: boolean; index: number; team: number; round: number }[];
+  picks: { version?: number; trap?: boolean; index: number; team: number; round: number }[];
 };
 
 const turnDuration = 30_000;
@@ -119,7 +119,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           const size = trap ? deductions.length : rounds[state.categories[state.round]].answers.length;
           if (!Number.isInteger(index) || index < 0 || index >= size) return send(400,{});
           if (state.picks.some(p => p.round === state.round && !!p.trap === trap && p.index === index)) return send(409,{});
-          state.picks.push({index,team,round:state.round,trap});
+          state.picks.push({index,team,round:state.round,trap,version:state.version+1});
         } else if (action === 'undo' && last?.round === state.round) {
           state.picks.pop();
         } else if (action === 'next') {
@@ -149,7 +149,14 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       answer, penalty:deductions[i],
       team:state.picks.find(p=>p.trap && p.round===state.round && p.index===i)?.team ?? null
     })) : undefined;
-    send(200,{phase:state.phase, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
+    // Return only public scoring events. Never send trap names or unused answers.
+    const reveals = host ? state.picks.filter(p => p.version && p.round >= state.round - 1).map(p => ({
+      id:p.version, team:p.team, round:p.round,
+      points:p.trap ? -deductions[p.index] : (p.index + 1) * 100,
+      slot:p.trap ? null : p.index,
+      answer:p.trap ? null : rounds[state.categories[p.round]].answers[p.index]
+    })) : undefined;
+    send(200,{phase:state.phase, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{});

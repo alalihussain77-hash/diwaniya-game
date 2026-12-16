@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
 import {Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
@@ -11,7 +11,13 @@ const categories = [
   {name:'الأكل', icon:Soup},
 ];
 
+type Reveal = {
+  id:number; team:number; round:number; points:number;
+  slot:number|null; answer:string|null;
+};
+
 type View = {
+  reveals?: Reveal[];
   deadlines:number[];
   serverTime:number;
   turnDuration:number;
@@ -41,9 +47,50 @@ function judgeUrl(session:Session) {
   return url.href;
 }
 
+function ScoreReveal({event, name, currentRound, onDone}: {
+  event:Reveal; name:string; currentRound:number; onDone:()=>void;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const trap = event.slot === null;
+  useLayoutEffect(()=>{
+    const element = panel.current!;
+    const target = document.querySelector(
+      event.slot !== null && event.round === currentRound
+        ? '[data-answer-slot="'+event.slot+'"]'
+        : '.ref-display .score.side'+event.team
+    );
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = element.getBoundingClientRect();
+    const end = target?.getBoundingClientRect();
+    const dx = end ? end.left + end.width/2 - start.left - start.width/2 : 0;
+    const dy = end ? end.top + end.height/2 - start.top - start.height/2 : 0;
+    const scale = end ? Math.min(end.width/start.width,end.height/start.height,1) : 0.5;
+    const frames = reduced ? [{opacity:1},{opacity:1,offset:0.85},{opacity:0}] : [
+      {opacity:0,transform:'scale(.65)'},
+      {opacity:1,transform:'scale(1.06)',offset:0.16},
+      {opacity:1,transform:'scale(1)',offset:0.25},
+      {opacity:1,transform:'scale(1)',offset:0.69},
+      {opacity:0.95,transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}
+    ];
+    const animation = element.animate(frames,{duration:1350,easing:'ease-in-out',fill:'forwards'});
+    animation.onfinish = onDone;
+    return ()=>{ animation.onfinish=null; animation.cancel(); };
+  },[event.id,currentRound,onDone]);
+  return <div key={event.id} className="ref-reveal" role="status">
+    <div ref={panel} className={trap?'reveal-panel penalty':'reveal-panel'}>
+      <div>{trap ? <TriangleAlert/> : <Check/>}{name}</div>
+      <strong>{trap ? 'فخ!' : event.answer}</strong>
+      <b dir="ltr">{event.points>0?'+':''}{event.points}</b>
+    </div>
+  </div>;
+}
+
 export default function Referee(){
   const [session,setSession] = useState(getSession);
   const [view,setView] = useState<View>();
+  const [pending,setPending] = useState<Reveal[]>([]);
+  const lastVersion = useRef<number | undefined>(undefined);
+  const finishReveal = useCallback(()=>setPending(queue=>queue.slice(1)),[]);
   const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
   const [selected,setSelected] = useState<number[]>([]);
   const picking = !judge && !session.invite;
@@ -92,7 +139,17 @@ export default function Referee(){
     offsetSample.current = data.serverTime;
     offset.current = data.serverTime - Date.now();
     setNow(previous => firstSample ? data.serverTime : Math.max(previous,data.serverTime));
-    setView(old=>old && old.version>data.version ? old : data);
+    const previous = lastVersion.current;
+    if (previous !== undefined && data.version < previous) return;
+    if (!judge && previous !== undefined && data.version > previous) {
+      const events = data.reveals || [];
+      setPending(queue=>[
+        ...queue.filter(item=>events.some(event=>event.id===item.id)),
+        ...events.filter(event=>event.id>previous)
+      ]);
+    }
+    lastVersion.current = data.version;
+    setView(data);
     setNotice('');
   }
   useEffect(()=>{
@@ -149,6 +206,8 @@ export default function Referee(){
     }finally{locked.current=false;setBusy(false)}
   }
   function reset(){
+    lastVersion.current=undefined;
+    setPending([]);
     offsetSample.current=0;
     localStorage.removeItem(slot);
     setView(undefined); setQr(''); setNotice(''); setCopied(false);
@@ -157,11 +216,16 @@ export default function Referee(){
   }
   const started=inPlay;
   const result=view?.phase==='finished';
-  const total=view?.cards.filter(c=>c.team!==null).length || 0;
+  const cards = view?.cards.map((card,index)=>pending.some(item=>
+    item.round===view.round && item.slot===index
+  ) ? {answer:null,team:null} : card) || [];
+  const total=cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
     <header><b><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
       <small>{judge?'لوحة الحكم':started?categories[view.category].name+' · '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
+    {!judge && view && pending.length>0 && <ScoreReveal
+      event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
       <h1>اختاروا الفئات</h1>
       <p>سؤال واحد لكل فئة، بنفس ترتيب اختياركم</p>
@@ -213,8 +277,8 @@ export default function Referee(){
       <><h1>{view.title}</h1>
         <p>{judge ? (team!==-1?'الدور على '+view.names[team]:'انتهى وقت الفريقين') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
         {judge && <p className="turn-hint">اضغط على اسم أي فريق لبدء ٣٠ ثانية جديدة له</p>}
-        <section className="ref-cards">{view.cards.map((card,i)=>
-          <button key={i} disabled={!judge||team===-1||busy||card.team!==null}
+        <section className="ref-cards">{cards.map((card,i)=>
+          <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
             <b>{(i+1)*100}</b><span>{card.answer || <LockKeyhole aria-label="مقفلة" size={17}/>}</span>
             {card.team!==null && <small>{view.names[card.team]}</small>}
