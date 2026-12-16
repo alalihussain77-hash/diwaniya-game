@@ -268,7 +268,7 @@ export default function Referee(){
           aria-pressed={started && team===i}>
           <span>{n}</span>
           {started && team===i && <span className={'ref-time '+(seconds<=5?'urgent':'')}>
-            <Timer size={15}/><b dir="ltr">{String(seconds).padStart(2,'0')}</b> ث
+            <Timer size={15}/><b dir="ltr">{String(seconds).padStart(2,'0')}</b>{judge && ' ث'}
           </span>}
           <strong dir="ltr">{view.scores[i]}</strong>
         </button>)}</section>
