@@ -200,3 +200,46 @@
   .ref-options b {left:auto;right:4px}
 }
 .ref-cards button span {overflow-wrap:anywhere;unicode-bidi:plaintext}
+
+.match-result {
+  margin:auto;
+  width:min(100%,850px);
+  display:grid;
+  gap:clamp(12px,4dvh,36px);
+}
+.result-title,.final-team h2 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.result-title > svg {
+  width:clamp(40px,10dvh,88px);
+  height:auto;
+  flex:none;
+  filter:drop-shadow(0 3px 16px #ffbf4544);
+}
+.result-title,.final-team[data-winner=true] h2 {color:#ffcf63}
+.final-team {
+  padding:clamp(12px,3dvh,36px) 8px;
+  border:2px solid;
+  border-radius:20px;
+  display:grid;
+  align-content:center;
+  overflow-wrap:anywhere;
+}
+.final-team[data-winner=true] {
+  border-color:#ffc348;
+  box-shadow:0 0 28px #ffc34833,inset 0 0 22px #ffc34815;
+}
+.final-team h2 {font-size:clamp(16px,2.3vw,30px)}
+.final-team h2 svg {flex:none;width:1em;height:1em}
+.final-team strong {font:900 clamp(26px,6vw,76px)/1.25 monospace}
+.final-team span {font-size:14px;color:#e0ebff}
+.match-result .gold {justify-self:center;min-width:175px}
+@media (orientation:landscape) and (max-height:400px) {
+  .match-result {gap:7px}
+  .final-team {padding-block:5px}
+  .final-team strong {font-size:30px}
+  .match-result .gold {padding-block:5px}
+}

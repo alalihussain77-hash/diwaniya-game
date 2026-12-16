@@ -1,7 +1,7 @@
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -104,6 +104,30 @@ function ScoreReveal({event, name, currentRound, onDone}: {
       <b dir="ltr">{event.points>0?'+':''}{event.points}</b>
     </div>
   </div>;
+}
+
+function MatchResult({view, reset}: {view: View; reset: () => void}) {
+  const difference = view.scores[0] - view.scores[1];
+  const winner = difference === 0 ? null : difference > 0 ? 0 : 1;
+  return <section className="match-result" aria-live="polite">
+    <div className="result-title">
+      <Trophy aria-hidden="true" />
+      <div>
+        <p>النتيجة النهائية</p>
+        <h1>{winner === null ? 'تعادل الفريقين' : <>مبروك الفوز يا <bdi>{view.names[winner]}</bdi>!</>}</h1>
+      </div>
+    </div>
+    <div className="ref-teams">
+      {view.names.map((name, index) =>
+        <div key={index} className={'final-team side'+index} data-winner={winner===index}>
+          <h2>{winner===index && <Crown aria-label="الفائز" />}<bdi>{name}</bdi></h2>
+          <strong dir="ltr">{view.scores[index].toLocaleString('en-US')}</strong>
+          <span>نقطة</span>
+        </div>
+      )}
+    </div>
+    {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}
+  </section>;
 }
 
 export default function Referee(){
@@ -258,7 +282,7 @@ export default function Referee(){
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
     <header><b><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
       <small>{judge?'لوحة الحكم':started?categories[view.category].name+' · '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
-    {!judge && view && pending.length>0 && <ScoreReveal
+    {!judge && view && started && pending.length>0 && <ScoreReveal
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
       <h1>اختاروا الفئات</h1>
@@ -294,7 +318,8 @@ export default function Referee(){
         <Check size={42}/><h1>تم اختيار الحكم</h1>
         <button className="gold" disabled={busy} onClick={()=>act('start')}>ابدأ اللعبة<ArrowLeft size={18}/></button>
       </section>)}
-    {view && (started || result) && <>
+    {view && result && <MatchResult view={view} reset={reset} />}
+    {view && started && <>
       <section className="ref-teams">{view.names.map((n,i)=>
         <button key={i} className={'score side'+i}
           disabled={!judge || !started || busy}
@@ -306,9 +331,7 @@ export default function Referee(){
           </span>}
           <strong dir="ltr">{view.scores[i]}</strong>
         </button>)}</section>
-      {result ? <section className="ref-center"><Trophy size={48}/><h1>{view.scores[0]===view.scores[1]?'تعادل الفريقين':'الفائز · '+view.names[view.scores[0]>view.scores[1]?0:1]}</h1>
-        {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
-      <><h1>{view.title}</h1>
+      <h1>{view.title}</h1>
         <p>{judge ? 'الدور على '+view.names[team] : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
         {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
@@ -330,7 +353,6 @@ export default function Referee(){
         {judge && <footer><button disabled={busy||(!total && !view.traps?.some(t=>t.team!==null))} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
           {team!==-1 && <button disabled={busy} onClick={()=>{if(confirm('إنهاء وقت '+view.names[team]+'؟'))act('endTurn',{team})}}>إنهاء الدور</button>}
           <button className="gold" disabled={busy} onClick={()=>{if(total===10||confirm(last?'إنهاء التحدّي وعرض النتيجة؟':'الانتقال للسؤال التالي وإغلاق الخانات المتبقية؟'))act('next')}}>{last?'النتيجة النهائية':'السؤال التالي'}<ArrowLeft size={16}/></button></footer>}
-      </>}
     </>}
   </main>
 }
