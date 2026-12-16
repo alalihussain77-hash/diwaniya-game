@@ -61,6 +61,7 @@ type Room = {
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
   categories: number[]; names: string[]; round: number; version: number;
   deadlines: [number, number];
+  carriedScores?: number[];
   picks: { version?: number; trap?: boolean; index: number; team: number; round: number }[];
 };
 
@@ -72,6 +73,38 @@ function startTurns(team = 0): [number, number] {
   return [firstEnd, firstEnd + turnDuration];
 }
 const deductions = [200, 300, 400, 500];
+function scoresFor(state: Room) {
+  const scores = [...(state.carriedScores ?? [0, 0])];
+  for (const pick of state.picks) {
+    scores[pick.team] += pick.trap ? -deductions[pick.index] : (pick.index + 1) * 100;
+  }
+  return scores;
+}
+
+// Bound the stored snapshot to one round, even in a ten-category game.
+function encodeRoom(state: Room) {
+  const { picks, ...room } = state;
+  return JSON.stringify({
+    ...room,
+    moves: picks.map(p => [p.index, p.team, p.trap ? 1 : 0, p.version ?? 0])
+  });
+}
+
+function decodeRoom(saved: Room & { moves?: number[][] }): Room {
+  const { moves, ...room } = saved;
+  if (moves) {
+    room.picks = moves.map(([index, team, trap, version]) => ({
+      index, team, trap: Boolean(trap), version, round: room.round
+    }));
+  } else {
+    // Older rooms retained the complete history. Carry earlier points forward once.
+    const previous = room.picks.filter(p => p.round < room.round);
+    room.carriedScores = scoresFor({...room, picks: previous});
+    room.picks = room.picks.filter(p => p.round === room.round);
+  }
+  return room;
+}
+
 const validKey = (key: unknown) => typeof key === 'string' && /^[a-f0-9-]{36}$/.test(key);
 
 export default async function handler(req: IncomingMessage & {body: any}, res: ServerResponse) {
@@ -85,7 +118,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
   const { action, room, key, invite, version, index, team, names, categories } = req.body || {};
   if (!validKey(room) || !validKey(key)) return send(400,{});
   const path = 'referee/' + room + '.json';
-  const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/json'};
+  const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/octet-stream'};
   try {
     if (action === 'create') {
       if (!Array.isArray(categories) || categories.length < 1 || categories.length > rounds.length ||
@@ -97,18 +130,18 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
         phase:'waiting', names, categories, round:0, version:0, deadlines:[0,0], picks:[]
       };
-      await put(path,JSON.stringify(initial),options);
+      await put(path,encodeRoom(initial),options);
       return send(200,{invite:initial.invite});
     }
     const current = await get(path,{access:'private',useCache:false});
     if (!current || !current.stream) return send(404,{});
-    const state: Room = await new Response(current.stream).json();
+    const state = decodeRoom(await new Response(current.stream).json());
     state.deadlines ??= [0,0];
     // A game saved before automatic turns may have only one clock set.
     if (state.phase === 'playing' && !state.deadlines[1]) {
       const firstEnd = state.deadlines[0] || Date.now() + turnDuration;
       state.deadlines = [firstEnd, firstEnd + turnDuration];
-      await put(path,JSON.stringify(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
+      await put(path,encodeRoom(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
       return send(409,{});
     }
     if (state.expires < Date.now()) return send(410,{});
@@ -153,6 +186,8 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           if (state.round + 1 === state.categories.length) {
             state.phase = 'finished';
           } else {
+            state.carriedScores = scoresFor(state);
+            state.picks = [];
             state.round++;
             state.deadlines = startTurns();
           }
@@ -161,10 +196,9 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     }
     if (action !== 'read' && !(action === 'join' && judge)) {
       state.version++;
-      await put(path,JSON.stringify(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
+      await put(path,encodeRoom(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
     }
-    const scores = [0,0];
-    for (const p of state.picks) scores[p.team] += p.trap ? -deductions[p.index] : (p.index + 1) * 100;
+    const scores = scoresFor(state);
     const category = state.categories[state.round];
     const question = rounds[category];
     const open = state.phase === 'playing';
@@ -177,7 +211,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       team:state.picks.find(p=>p.trap && p.round===state.round && p.index===i)?.team ?? null
     })) : undefined;
     // Return only public scoring events. Never send trap names or unused answers.
-    const reveals = host ? state.picks.filter(p => p.version && p.round >= state.round - 1).map(p => ({
+    const reveals = host ? state.picks.filter(p => p.version).map(p => ({
       id:p.version, team:p.team, round:p.round,
       points:p.trap ? -deductions[p.index] : (p.index + 1) * 100,
       slot:p.trap ? null : p.index,
@@ -186,7 +220,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     send(200,{phase:state.phase, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
-    if (err instanceof BlobPreconditionFailedError) return send(409,{});
+    if (err instanceof BlobPreconditionFailedError) return send(409,{reason:'write-conflict'});
     send(503,{});
   }
 }
