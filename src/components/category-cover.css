@@ -1,0 +1,44 @@
+.category-cover {width:100%;aspect-ratio:12/7;overflow:hidden;isolation:isolate;pointer-events:none}
+.category-cover svg {width:100%;height:100%;display:block}
+.cc-subject {filter:drop-shadow(0 4px 3px #1014324d);transform-origin:50% 65%;transition:transform .35s ease}
+.group:hover .cc-subject {transform:scale(1.055)}
+.category-cover [class^=cc-]:not(.cc-subject) {transform-box:fill-box;transform-origin:center}
+.cc-hover {animation:cc-rise 3.8s ease-in-out infinite alternate}
+.cc-cloud {animation:cc-drift 9s ease-in-out infinite alternate}
+.cc-plane {animation:cc-fly 6s ease-in-out infinite alternate}
+.cc-wave {animation:cc-swell 3s ease-in-out infinite alternate}
+.cc-glint {animation:cc-light 2.4s ease-in-out infinite alternate}
+.cc-engine {animation:cc-idle .8s ease-in-out infinite alternate}
+.cc-spin,.cc-wheel {animation:cc-turn 15s linear infinite}
+.cc-wheel {animation-duration:1.6s}
+.cc-road {animation:cc-dash 1s linear infinite}
+.cc-orbit {animation:cc-dash 3s linear infinite;animation-direction:reverse}
+.cc-bounce {animation:cc-hop 2.9s ease-in-out infinite}
+.cc-bubble {animation:cc-pop 2.5s ease-out infinite}
+.cc-steam {animation:cc-mist 3s ease-in-out infinite}
+.cc-rock {animation:cc-tilt 3.2s ease-in-out infinite alternate}
+.category-cover svg .cc-flag {transform-origin:left center;animation:cc-flutter 2.5s ease-in-out infinite alternate}
+.category-cover svg .cc-clap {transform-origin:left bottom;animation:cc-snap 4s ease-in-out infinite}
+.cc-dot {animation:cc-dot 1.9s ease-in-out infinite}
+.cc-doors {animation:cc-open 5s ease-in-out infinite}
+@keyframes cc-rise {from{transform:translateY(4px)}to{transform:translateY(-5px)}}
+@keyframes cc-drift {from{translate:-14px 2px}to{translate:24px -3px}}
+@keyframes cc-fly {to{transform:translate(93px,-32px)}}
+@keyframes cc-swell {from{translate:-7px 1px}to{translate:7px -2px}}
+@keyframes cc-light {from{opacity:.32}to{opacity:1}}
+@keyframes cc-turn {to{transform:rotate(360deg)}}
+@keyframes cc-dash {to{stroke-dashoffset:-100}}
+@keyframes cc-idle {to{transform:translateY(1.5px)}}
+@keyframes cc-hop {0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+@keyframes cc-mist {0%{transform:translateY(7px);opacity:0}45%{opacity:.9}100%{transform:translate(3px,-8px);opacity:0}}
+@keyframes cc-pop {0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{transform:translateY(-43px);opacity:0}}
+@keyframes cc-tilt {from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-3px)}}
+@keyframes cc-flutter {from{transform:skewY(-4deg)}to{transform:skewY(5deg) scaleX(.92)}}
+@keyframes cc-snap {0%,65%,100%{transform:rotate(0)}40%,50%{transform:rotate(-14deg)}}
+@keyframes cc-dot {30%{transform:translateY(-7px)}60%{transform:translateY(0)}}
+@keyframes cc-open {0%,30%,100%{transform:scaleX(.15)}55%,80%{transform:scaleX(1)}}
+.cc-paused * {animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ .category-cover * {animation:none!important;transition:none!important}
+ .group:hover .cc-subject {transform:none}
+}
