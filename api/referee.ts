@@ -44,6 +44,10 @@ type Room = {
 };
 
 const turnDuration = 30_000;
+function startTurns(): [number, number] {
+  const firstEnd = Date.now() + turnDuration;
+  return [firstEnd, firstEnd + turnDuration];
+}
 const deductions = [200, 300, 400, 500];
 const validKey = (key: unknown) => typeof key === 'string' && /^[a-f0-9-]{36}$/.test(key);
 
@@ -77,6 +81,13 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     if (!current || !current.stream) return send(404,{});
     const state: Room = await new Response(current.stream).json();
     state.deadlines ??= [0,0];
+    // A game saved before automatic turns may have only one clock set.
+    if (state.phase === 'playing' && !state.deadlines[1]) {
+      const firstEnd = state.deadlines[0] || Date.now() + turnDuration;
+      state.deadlines = [firstEnd, firstEnd + turnDuration];
+      await put(path,JSON.stringify(state),{...options,allowOverwrite:true,ifMatch:current.blob.etag});
+      return send(409,{});
+    }
     if (state.expires < Date.now()) return send(410,{});
     const host = key === state.host;
     const judge = key === state.judge;
@@ -91,15 +102,14 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       if (version !== state.version) return send(409,{});
       if (host && action === 'start' && state.phase === 'ready') {
         state.phase = 'playing';
+        state.deadlines = startTurns();
       } else if (judge && state.phase === 'playing') {
         const last = state.picks.at(-1);
         const now = Date.now();
         const active = state.deadlines.findIndex(end => end > now);
-        if (action === 'clock' && [0,1].includes(team)) {
-          if (active !== -1 || state.deadlines[team]) return send(409,{});
-          state.deadlines[team] = now + turnDuration;
-        } else if (action === 'endTurn' && active !== -1 && team === active) {
+        if (action === 'endTurn' && active !== -1 && team === active) {
           state.deadlines[active] = now;
+          if (active === 0) state.deadlines[1] = now + turnDuration;
         } else if (action === 'award' || action === 'trap') {
           if (active === -1 || team !== active) return send(409,{});
           const trap = action === 'trap';
@@ -110,9 +120,12 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         } else if (action === 'undo' && last?.round === state.round) {
           state.picks.pop();
         } else if (action === 'next') {
-          state.deadlines = [0,0];
-          if (state.round + 1 === state.categories.length) state.phase = 'finished';
-          else state.round++;
+          if (state.round + 1 === state.categories.length) {
+            state.phase = 'finished';
+          } else {
+            state.round++;
+            state.deadlines = startTurns();
+          }
         } else return send(400,{});
       } else return send(403,{});
     }
@@ -133,7 +146,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       answer, penalty:deductions[i],
       team:state.picks.find(p=>p.trap && p.round===state.round && p.index===i)?.team ?? null
     })) : undefined;
-    send(200,{phase:state.phase, traps, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
+    send(200,{phase:state.phase, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{});

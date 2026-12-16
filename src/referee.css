@@ -125,3 +125,7 @@
   .ref-display .ref-time {order:3;width:100%}
   .ref-phone .ref-cards button {min-height:52px}
 }
+
+.arena .ref-time b {font: bold 17px/1 monospace}
+.arena .score[aria-pressed=true] .ref-time {color:#ffe085}
+.arena .score[aria-pressed=true] .urgent {color:#ffb7b2}

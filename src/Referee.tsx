@@ -14,6 +14,7 @@ const categories = [
 type View = {
   deadlines:number[];
   serverTime:number;
+  turnDuration:number;
   traps?:{answer:string;penalty:number;team:number|null}[];
   category:number;
   phase:'waiting'|'ready'|'playing'|'finished';
@@ -52,7 +53,7 @@ export default function Referee(){
   const inPlay = view?.phase === 'playing';
   useEffect(()=>{
     if (!inPlay) return;
-    const tick = () => setNow(Date.now() + offset.current);
+    const tick = () => setNow(previous => Math.max(previous, Date.now() + offset.current));
     const interval = window.setInterval(tick,200);
     document.addEventListener('visibilitychange',tick);
     return ()=>{
@@ -60,7 +61,9 @@ export default function Referee(){
       document.removeEventListener('visibilitychange',tick);
     };
   },[inPlay]);
-  const remaining = (view?.deadlines || []).map(end=>end ? Math.max(0,Math.ceil((end-now)/1000)) : 30);
+  const remaining = view ? view.deadlines.map(end =>
+    Math.ceil(Math.max(0,Math.min(view.turnDuration,end-now))/1000)
+  ) : [];
   const team = view?.deadlines.findIndex(end=>end>now) ?? -1;
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState('');
@@ -85,9 +88,10 @@ export default function Referee(){
   function accept(data:View){
     if(live.current!==session) return;
     if (data.serverTime < offsetSample.current) return;
+    const firstSample = offsetSample.current === 0;
     offsetSample.current = data.serverTime;
     offset.current = data.serverTime - Date.now();
-    setNow(data.serverTime);
+    setNow(previous => firstSample ? data.serverTime : Math.max(previous,data.serverTime));
     setView(old=>old && old.version>data.version ? old : data);
     setNotice('');
   }
@@ -195,18 +199,18 @@ export default function Referee(){
     {view && (started || result) && <>
       <section className="ref-teams">{view.names.map((n,i)=>
         <button key={i} className={'score side'+i}
-          disabled={!judge || result || busy || team!==-1 || !!view.deadlines[i]}
-          aria-pressed={team===i} onClick={()=>act('clock',{team:i})}>
+          disabled
+          aria-pressed={started && team===i}>
           <span>{n}</span>
           {started && <span className={'ref-time '+(remaining[i]<=5?'urgent':'')}>
-            <Timer size={15}/>{judge && team===-1 && !view.deadlines[i]?'ابدأ ':''}{remaining[i]} ث
+            <Timer size={15}/><b dir="ltr">{String(remaining[i]).padStart(2,'0')}</b> ث
           </span>}
           <strong dir="ltr">{view.scores[i]}</strong>
         </button>)}</section>
       {result ? <section className="ref-center"><Trophy size={48}/><h1>{view.scores[0]===view.scores[1]?'تعادل الفريقين':'الفائز · '+view.names[view.scores[0]>view.scores[1]?0:1]}</h1>
         {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
       <><h1>{view.title}</h1>
-        <p>{judge ? (team!==-1?'الدور على '+view.names[team]:remaining.every(n=>n===0)?'انتهى وقت الفريقين':'اضغط على اسم الفريق لبدء الـ٣٠ ثانية') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        <p>{judge ? (team!==-1?'الدور على '+view.names[team]:'انتهى وقت الفريقين') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
         <section className="ref-cards">{view.cards.map((card,i)=>
           <button key={i} disabled={!judge||team===-1||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
