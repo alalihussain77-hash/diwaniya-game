@@ -6,7 +6,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import extra from '../lib/challenges.js';
 import { count } from '../lib/questionCycle.js';
 
-const rounds = [
+import variety from '../lib/variety.js';
+import { topics } from '../lib/topics.js';
+
+const originals = [
   {
     title: 'عدّد الفائزين بالكرة الذهبية للرجال من ١٩٩٨ إلى ٢٠٠٧ شاملًا',
     answers: ['زين الدين زيدان','رونالدو البرازيلي','رونالدينيو','كاكا','لويس فيغو','ريفالدو','مايكل أوين','فابيو كانافارو','أندري شيفتشينكو','بافل نيدفيد'],
@@ -57,16 +60,19 @@ const rounds = [
     answers: ['Breaking Bad','Game of Thrones','The Crown','Succession','Shōgun','Mad Men','The Sopranos','Homeland','The Handmaid’s Tale','24'],
     traps: ['Better Call Saul','Lost','Stranger Things','House of Cards']
   }
-].map((original, i) => [original, ...extra[i]]);
+];
+// A referee may reconnect to a room created before the new bank was released.
+const legacy = originals.map((q,i)=>[q,...extra[i]]);
+const rounds = variety.map((qs,i)=>originals[i] ? [originals[i],...qs] : qs);
 
 function questionFor(state: Room, round = state.round) {
-  return rounds[state.categories[round]][state.ids?.[round] ?? 0];
+  return (state.bank ? rounds : legacy)[state.categories[round]][state.ids?.[round] ?? 0];
 }
 
 type Room = {
   host: string; invite: string; judge?: string; expires: number;
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
-  masks?: number[]; ids?: number[]; categories: number[]; names: string[]; round: number; version: number;
+  bank?: number; masks?: number[]; ids?: number[]; categories: number[]; names: string[]; round: number; version: number;
   deadlines: [number, number];
   carriedScores?: number[];
   picks: { version?: number; trap?: boolean; index: number; team: number; round: number }[];
@@ -83,9 +89,24 @@ function alternatives(state: Room) {
     const j=seed[i%seed.length]%(i+1);
     [pool[i],pool[j]]=[pool[j],pool[i]];
   }
-  return pool.map(id=>({id, title:rounds[categories[round]][id].title,
-    seen:!!(Math.floor(mask / 2 ** id) % 2)}))
-    .sort((a,b)=>Number(a.seen)-Number(b.seen)).slice(0,4);
+  const category = categories[round];
+  const questions = (state.bank ? rounds : legacy)[category];
+  const seen = (id:number)=>!!(Math.floor(mask / 2 ** id) % 2);
+  const used = new Set([topics[category][current]]);
+  const selected:number[] = [];
+  // Prioritize unseen titles and choose distinct themes within each tier.
+  for (const replay of [false,true]) {
+    for (const diverse of [true,false]) {
+      for (const id of pool) {
+        if (selected.length===4) break;
+        const topic=topics[category][id];
+        if (seen(id)!==replay || selected.includes(id) || (diverse && used.has(topic))) continue;
+        selected.push(id);
+        used.add(topic);
+      }
+    }
+  }
+  return selected.map(id=>({id,title:questions[id].title,seen:seen(id)}));
 }
 
 const turnDuration = 30_000;
@@ -156,7 +177,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       const masks = categories.map((_:number,i:number)=>Number(BigInt(history?.[i] ?? 0) | (1n << BigInt(ids?.[i] ?? 0))));
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', names, categories, ids, masks, round:0, version:0, deadlines:[0,0], picks:[]
+        phase:'waiting', bank:2, names, categories, ids, masks, round:0, version:0, deadlines:[0,0], picks:[]
       };
       await put(path,encodeRoom(initial),options);
       return send(200,{invite:initial.invite});

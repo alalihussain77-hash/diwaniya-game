@@ -2,7 +2,7 @@ import {draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {Laugh, RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -15,6 +15,7 @@ const categories = [
   {name:'ثقافة عامة', icon:Lightbulb},
   {name:'أفلام', icon:Film},
   {name:'مسلسلات', icon:Tv},
+  {name:'الونس والضحك', icon:Laugh},
 ];
 
 type Reveal = {
@@ -358,6 +359,7 @@ export default function Referee(){
             <button className="cancel-choice" onClick={()=>picker.current?.close()}>إلغاء</button>
           </dialog>
         </>}
+        {judge && view.category===10 && <p className="turn-hint">خمّنوا إجابات القائمة. ما ينخصم شي إلا إذا قالوا فخ من الأربعة.</p>}
         {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
           <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}
