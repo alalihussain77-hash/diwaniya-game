@@ -1,6 +1,6 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { turnClock } from '../lib/turnClock.js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import extra from '../lib/challenges.js';
@@ -66,11 +66,27 @@ function questionFor(state: Room, round = state.round) {
 type Room = {
   host: string; invite: string; judge?: string; expires: number;
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
-  ids?: number[]; categories: number[]; names: string[]; round: number; version: number;
+  masks?: number[]; ids?: number[]; categories: number[]; names: string[]; round: number; version: number;
   deadlines: [number, number];
   carriedScores?: number[];
   picks: { version?: number; trap?: boolean; index: number; team: number; round: number }[];
 };
+
+function alternatives(state: Room) {
+  const {round, categories, ids, masks} = state;
+  const current = ids?.[round] ?? 0;
+  const mask = masks?.[round] ?? 0;
+  // Stable throughout a question, including polling and referee reconnects.
+  const seed = createHash('sha256').update([state.judge,round,current,mask].join(':')).digest();
+  const pool = Array.from({length:count}, (_,i)=>i).filter(i=>i!==current);
+  for (let i=pool.length-1;i>0;i--) {
+    const j=seed[i%seed.length]%(i+1);
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  return pool.map(id=>({id, title:rounds[categories[round]][id].title,
+    seen:!!(Math.floor(mask / 2 ** id) % 2)}))
+    .sort((a,b)=>Number(a.seen)-Number(b.seen)).slice(0,4);
+}
 
 const turnDuration = 30_000;
 function startTurns(team = 0): [number, number] {
@@ -122,7 +138,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     res.end(JSON.stringify(data));
   }
   if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) return send(405,{});
-  const { action, room, key, invite, version, index, team, names, categories, ids } = req.body || {};
+  const { action, room, key, invite, version, index, team, names, categories, ids, history } = req.body || {};
   if (!validKey(room) || !validKey(key)) return send(400,{});
   const path = 'referee/' + room + '.json';
   const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/octet-stream'};
@@ -135,9 +151,12 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           !names.every(n => typeof n === 'string' && n.trim() && n.length <= 22)) return send(400,{});
       if (ids !== undefined && (!Array.isArray(ids) || ids.length !== categories.length ||
           ids.some(n => !Number.isInteger(n) || n < 0 || n >= count))) return send(400,{});
+      if (history !== undefined && (!Array.isArray(history) || history.length !== categories.length ||
+          history.some(n=>!Number.isSafeInteger(n) || n<0 || n>=2 ** count))) return send(400,{});
+      const masks = categories.map((_:number,i:number)=>Number(BigInt(history?.[i] ?? 0) | (1n << BigInt(ids?.[i] ?? 0))));
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', names, categories, ids, round:0, version:0, deadlines:[0,0], picks:[]
+        phase:'waiting', names, categories, ids, masks, round:0, version:0, deadlines:[0,0], picks:[]
       };
       await put(path,encodeRoom(initial),options);
       return send(200,{invite:initial.invite});
@@ -172,7 +191,18 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         const last = state.picks.at(-1);
         const now = Date.now();
         const active = turnClock(state.deadlines[0], turnDuration, now).team;
-        if (action === 'restartTurn' && (team === 0 || team === 1)) {
+        if (action === 'replace') {
+          if (!alternatives(state).some(option=>option.id===index)) return send(400,{});
+          state.ids ??= state.categories.map(()=>0);
+          state.masks ??= state.ids.map(id=>2 ** id);
+          const mask = state.masks[state.round];
+          const bit = 1n << BigInt(index);
+          state.masks[state.round] = mask === 2 ** count - 1 ? Number(bit) : Number(BigInt(mask) | bit);
+          state.ids[state.round] = index;
+          state.carriedScores = scoresFor(state);
+          state.picks = [];
+          state.deadlines = startTurns(active);
+        } else if (action === 'restartTurn' && (team === 0 || team === 1)) {
           // Starting the first team also schedules the automatic handoff.
           state.deadlines = startTurns(team);
         } else if (action === 'endTurn' && team === active) {
@@ -228,7 +258,8 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       slot:p.trap ? null : p.index,
       answer:p.trap ? null : questionFor(state,p.round).answers[p.index]
     })) : undefined;
-    send(200,{phase:state.phase, shown, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
+    send(200,{phase:state.phase, shown, masks:shown && state.masks?.slice(0,shown.length),
+      options:open && judge ? alternatives(state) : undefined, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{reason:'write-conflict'});

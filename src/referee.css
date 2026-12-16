@@ -243,3 +243,13 @@
   .final-team strong {font-size:30px}
   .match-result .gold {padding-block:5px}
 }
+
+.arena .change-question {align-self:center;color:#ffd066;border-color:#996d22;min-height:44px}
+.arena .question-picker {margin:auto;width:min(94vw,540px);max-height:90dvh;overflow:auto;background:#0c1a32;color:#fff;border:1px solid #425676;border-radius:20px;padding:16px;text-align:right}
+.question-picker::backdrop {background:#020813d9}
+.arena .question-picker h2 {font-size:19px;color:#ffd066}
+.arena .question-picker p {font-size:13px;margin:6px 0 12px}
+.arena .question-picker button {width:100%;justify-content:start;min-height:46px;margin-top:8px;font-size:15px;text-align:right;line-height:1.55}
+.question-picker button b {color:#ffd066;padding-inline-end:6px}
+.arena .question-picker button:focus-visible {outline:2px solid #ffc348}
+.arena .question-picker .cancel-choice {justify-content:center;background:transparent;border-color:transparent;color:#c0cee7}

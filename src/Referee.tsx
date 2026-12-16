@@ -1,8 +1,8 @@
-import {draw, record} from '../lib/questionCycle.js';
+import {draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -23,6 +23,8 @@ type Reveal = {
 };
 
 type View = {
+  options?: {id:number; title:string; seen:boolean}[];
+  masks?: number[];
   shown?: [number,number][];
   reveals?: Reveal[];
   deadlines:number[];
@@ -136,6 +138,7 @@ export default function Referee(){
   const [session,setSession] = useState(getSession);
   const [view,setView] = useState<View>();
   const [pending,setPending] = useState<Reveal[]>([]);
+  const picker = useRef<HTMLDialogElement>(null);
   const lastVersion = useRef<number | undefined>(undefined);
   const finishReveal = useCallback((id:number)=>{
     setPending(queue=>queue[0]?.id===id ? queue.slice(1) : queue);
@@ -197,7 +200,7 @@ export default function Referee(){
       ]);
     }
     if (!judge && data.version !== previous) {
-      for (const [id, question] of data.shown ?? []) record(id, question, session.room);
+      data.shown?.forEach(([id, question],i)=>remember(id, question, session.room, data.masks?.[i]));
     }
     lastVersion.current = data.version;
     setView(data);
@@ -231,7 +234,7 @@ export default function Referee(){
     locked.current=true;
     setBusy(true);
     try {
-      const {invite}=await request('create',{categories:selected,ids:selected.map(draw),names:names.map(n=>n.trim())});
+      const {invite}=await request('create',{categories:selected,ids:selected.map(draw),history:selected.map(previousMask),names:names.map(n=>n.trim())});
       const created={...session,invite};
       localStorage.setItem(slot,JSON.stringify(created));
       setNotice('');
@@ -338,6 +341,23 @@ export default function Referee(){
         </button>)}</section>
       <h1>{view.title}</h1>
         <p>{judge ? 'الدور على '+view.names[team] : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        {judge && view.options?.length === 4 && <>
+          <button type="button" className="change-question" disabled={busy} onClick={()=>picker.current?.showModal()}>
+            <RefreshCw size={16}/>تغيير السؤال
+          </button>
+          <dialog className="question-picker" ref={picker} aria-labelledby="picker-title">
+            <h2 id="picker-title">اختَر سؤال بديل · {categories[view.category].name}</h2>
+            <p>النقاط محفوظة. عند الاختيار يبدأ وقت جديد للفريق اللي عليه الدور.</p>
+            {view.options.map((option,i)=>
+              <button key={option.id} disabled={busy} onClick={()=>{
+                picker.current?.close();
+                act('replace',{index:option.id});
+              }}>
+                <b>{i+1}</b><span>{option.title}{option.seen && <small> · سبق لعبه</small>}</span>
+              </button>)}
+            <button className="cancel-choice" onClick={()=>picker.current?.close()}>إلغاء</button>
+          </dialog>
+        </>}
         {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
           <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}
