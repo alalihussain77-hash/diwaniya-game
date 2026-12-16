@@ -1,7 +1,7 @@
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -10,6 +10,10 @@ const categories = [
   {name:'الكويت', icon:MapPin},
   {name:'السفر', icon:Plane},
   {name:'الأكل', icon:Soup},
+  {name:'دول وقارات', icon:Globe},
+  {name:'ثقافة عامة', icon:Lightbulb},
+  {name:'أفلام', icon:Film},
+  {name:'مسلسلات', icon:Tv},
 ];
 
 type Reveal = {

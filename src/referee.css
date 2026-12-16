@@ -192,3 +192,11 @@
   grid-row:1 / 3;
   align-self:center;
 }
+
+@media (min-width: 650px) {
+  .ref-options {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ref-options button {padding-inline:5px}
+  .ref-options button[aria-pressed=true] {padding-inline-start:24px}
+  .ref-options b {left:auto;right:4px}
+}
+.ref-cards button span {overflow-wrap:anywhere;unicode-bidi:plaintext}
