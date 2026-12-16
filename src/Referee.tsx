@@ -1,3 +1,4 @@
+import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
 import {Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
@@ -108,10 +109,9 @@ export default function Referee(){
       document.removeEventListener('visibilitychange',tick);
     };
   },[inPlay]);
-  const remaining = view ? view.deadlines.map(end =>
-    Math.ceil(Math.max(0,Math.min(view.turnDuration,end-now))/1000)
-  ) : [];
-  const team = view?.deadlines.findIndex(end=>end>now) ?? -1;
+  const {team,seconds} = inPlay
+    ? turnClock(view.deadlines[0],view.turnDuration,now)
+    : {team:-1,seconds:0};
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState('');
   const [qr,setQr] = useState('');
@@ -267,15 +267,15 @@ export default function Referee(){
           onClick={()=>act('restartTurn',{team:i})}
           aria-pressed={started && team===i}>
           <span>{n}</span>
-          {started && team===i && <span className={'ref-time '+(remaining[i]<=5?'urgent':'')}>
-            <Timer size={15}/><b dir="ltr">{String(remaining[i]).padStart(2,'0')}</b> ث
+          {started && team===i && <span className={'ref-time '+(seconds<=5?'urgent':'')}>
+            <Timer size={15}/><b dir="ltr">{String(seconds).padStart(2,'0')}</b> ث
           </span>}
           <strong dir="ltr">{view.scores[i]}</strong>
         </button>)}</section>
       {result ? <section className="ref-center"><Trophy size={48}/><h1>{view.scores[0]===view.scores[1]?'تعادل الفريقين':'الفائز · '+view.names[view.scores[0]>view.scores[1]?0:1]}</h1>
         {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
       <><h1>{view.title}</h1>
-        <p>{judge ? (team!==-1?'الدور على '+view.names[team]:'انتهى وقت الفريقين') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        <p>{judge ? 'الدور على '+view.names[team] : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
         {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
           <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}

@@ -1,4 +1,5 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { turnClock } from '../lib/turnClock.js';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -108,15 +109,14 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       } else if (judge && state.phase === 'playing') {
         const last = state.picks.at(-1);
         const now = Date.now();
-        const active = state.deadlines.findIndex(end => end > now);
+        const active = turnClock(state.deadlines[0], turnDuration, now).team;
         if (action === 'restartTurn' && (team === 0 || team === 1)) {
           // Starting the first team also schedules the automatic handoff.
           state.deadlines = startTurns(team);
-        } else if (action === 'endTurn' && active !== -1 && team === active) {
-          state.deadlines[active] = now;
-          if (active === 0) state.deadlines[1] = now + turnDuration;
+        } else if (action === 'endTurn' && team === active) {
+          state.deadlines = startTurns(1 - active);
         } else if (action === 'award' || action === 'trap') {
-          if (active === -1 || team !== active) return send(409,{});
+          if (team !== active) return send(409,{});
           const trap = action === 'trap';
           const size = trap ? deductions.length : rounds[state.categories[state.round]].answers.length;
           if (!Number.isInteger(index) || index < 0 || index >= size) return send(400,{});
