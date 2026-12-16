@@ -267,7 +267,7 @@ export default function Referee(){
           onClick={()=>act('restartTurn',{team:i})}
           aria-pressed={started && team===i}>
           <span>{n}</span>
-          {started && <span className={'ref-time '+(remaining[i]<=5?'urgent':'')}>
+          {started && team===i && <span className={'ref-time '+(remaining[i]<=5?'urgent':'')}>
             <Timer size={15}/><b dir="ltr">{String(remaining[i]).padStart(2,'0')}</b> ث
           </span>}
           <strong dir="ltr">{view.scores[i]}</strong>
