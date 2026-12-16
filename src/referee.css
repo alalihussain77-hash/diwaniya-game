@@ -1,0 +1,57 @@
+.arena {
+  color:#f7f9ff; background:radial-gradient(ellipse at top,#1a3156,transparent 70%),#081125;
+  min-height:100dvh; padding:max(12px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+  font-family:Cairo,Tahoma,sans-serif; text-align:center; display:flex; flex-direction:column; gap:clamp(8px,2vh,20px);
+}
+.arena header,.arena footer,.arena header b,.arena button,.ref-center,.ref-scan {display:flex;align-items:center;justify-content:center;gap:8px}
+.arena header,.arena footer {justify-content:space-between}
+.arena header {border-bottom:1px solid #344564;padding-bottom:10px;font-weight:800}
+.arena header b,.arena .ref-cards b,.ref-center svg,.ref-scan>svg {color:#ffc348}
+.arena small,.arena p,.arena label {color:#c0cee7;font-size:clamp(12px,1.5vw,17px)}
+.arena h1,.arena h2 {font-size:clamp(20px,3vw,44px);font-weight:900;line-height:1.4}
+.arena button,.arena input {border:1px solid #435679;background:#152540;border-radius:14px;padding:10px 14px;font-weight:800;min-width:0}
+.arena button:enabled {cursor:pointer}
+.arena button:enabled:active {transform:scale(.97)}
+.arena .gold {background:#ffc348;color:#171523;border-color:#ffcf6a}
+.arena .gold:disabled {opacity:.55}
+.arena .side0 {background:#441825;border-color:#ff657a}
+.arena .side1 {background:#102f61;border-color:#548fff}
+.arena .score {justify-content:space-between;font-size:clamp(14px,2vw,26px)}
+.arena .score strong {font-size:1.4em}
+.arena .score[aria-pressed=true] {outline:3px solid #ffc348}
+.ref-center,.ref-scan {flex-direction:column}
+.ref-center,.ref-lobby {margin:auto}
+.ref-lobby {display:grid;align-items:center;grid-template-columns:2fr 3fr;gap:5vw;width:min(100%,950px)}
+.ref-lobby p {margin:10px 0}
+.ref-lobby .gold {width:100%;margin-top:14px}
+.ref-scan img {width:min(100%,48dvh,340px);border-radius:16px}
+.ref-scan button {padding:5px 12px;font-size:13px}
+.ref-teams,.ref-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.arena input {width:100%;font-size:16px;color:white;margin-top:4px}
+.ref-display .ref-cards {grid-template-columns:repeat(5,minmax(0,1fr));flex:1}
+.ref-cards button {flex-direction:column;min-height:65px;font-size:clamp(14px,1.7vw,25px);line-height:1.35}
+.ref-cards b {font:800 clamp(16px,2.3vw,36px) monospace}
+.arena span,.arena small {overflow-wrap:anywhere}
+.ref-phone {gap:9px}
+.ref-phone .ref-cards {gap:6px}
+.ref-phone .ref-cards button {padding:6px;gap:3px}
+.ref-phone footer {position:sticky;bottom:0;background:#081125;padding:6px 0}
+.arena [role=alert] {color:#ffd27a;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+@media (orientation:portrait) {
+  .ref-lobby,.ref-display .ref-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ref-lobby {grid-template-columns:1fr}
+  .ref-scan img {width:min(66vw,33dvh)}
+  .arena header {font-size:14px}
+  .arena .score {padding:7px}
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .arena {gap:4px;padding-block:5px max(5px,env(safe-area-inset-bottom))}
+  .arena header {font-size:13px;padding-bottom:3px}
+  .arena h1 {font-size:18px}
+  .arena .score,.arena input,.ref-lobby .gold {padding:4px 8px}
+  .ref-lobby p,.ref-lobby .gold {margin-block:4px}
+  .ref-scan img {width:min(100%,61dvh)}
+  .ref-teams,.ref-cards {gap:5px}
+  .ref-display .ref-cards button {padding:3px;min-height:50px;gap:2px}
+  .ref-display .ref-cards small {font-size:10px}
+}

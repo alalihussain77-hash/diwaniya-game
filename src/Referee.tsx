@@ -1,0 +1,149 @@
+import {useEffect, useRef, useState} from 'react';
+import QRCode from 'qrcode';
+import {Trophy, Smartphone, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import './referee.css';
+
+type View = {
+  phase:'waiting'|'ready'|'playing'|'finished';
+  names:string[]; scores:number[]; title:string; round:number; count:number; version:number;
+  cards:{answer:string|null;team:number|null}[];
+};
+type Session = {room:string; key:string; invite:string};
+const hash = new URLSearchParams(location.hash.slice(1));
+const judge = hash.has('room');
+const slot = judge ? 'referee-'+hash.get('room') : 'arena-session';
+const preview = hash.get('pass') || new URLSearchParams(location.search).get('_vercel_share');
+function newSession(): Session {
+  return {room:hash.get('room') || crypto.randomUUID(), key:crypto.randomUUID(), invite:hash.get('invite') || ''};
+}
+function getSession(): Session {
+  const saved = localStorage.getItem(slot);
+  return saved ? JSON.parse(saved) : newSession();
+}
+function judgeUrl(session:Session) {
+  const url = new URL('/',location.origin);
+  url.searchParams.set('hakam','1');
+  if (preview) url.searchParams.set('_vercel_share',preview);
+  url.hash = new URLSearchParams({hakam:'1',room:session.room,invite:session.invite}).toString();
+  return url.href;
+}
+
+export default function Referee(){
+  const [session,setSession] = useState(getSession);
+  const [view,setView] = useState<View>();
+  const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
+  const [team,setTeam] = useState<number|null>(null);
+  const [busy,setBusy] = useState(false);
+  const [notice,setNotice] = useState('');
+  const [qr,setQr] = useState('');
+  const [copied,setCopied] = useState(false);
+  const [retry,setRetry] = useState(0);
+  const live = useRef(session);
+  const locked = useRef(false);
+  const url = judgeUrl(session);
+  const waiting = view?.phase === 'waiting';
+  useEffect(()=>{
+    document.title = judge ? 'ديوانه | الحكم' : 'ديوانه | تحدّي العشرة';
+    if (waiting && !judge) QRCode.toDataURL(url,{width:560,margin:3,errorCorrectionLevel:'M'}).then(setQr);
+  },[url,waiting]);
+
+  async function request(action:string, extra:object={}) {
+    const response=await fetch('/api/referee',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...session,action,version:view?.version,...extra}),signal:AbortSignal.timeout(12000)});
+    if(!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }
+  function accept(data:View){
+    if(live.current!==session) return;
+    setView(old=>old && old.version>data.version ? old : data);
+    setNotice('');
+  }
+  useEffect(()=>{
+    let disposed=false;
+    let timer:number;
+    live.current=session;
+    async function connect(){
+      try{
+        if(!judge && !session.invite){
+          const {invite}=await request('create');
+          if(disposed) return;
+          const created={...session,invite};
+          localStorage.setItem(slot,JSON.stringify(created));
+          setSession(created);
+          return;
+        }
+        if(judge) localStorage.setItem(slot,JSON.stringify(session));
+        const data=await request(judge?'join':'read');
+        if(disposed) return;
+        accept(data);
+        if(data.phase==='finished') return;
+      }catch(error){
+        if(disposed) return;
+        if(String(error)==='Error: 403'){setNotice('تم اختيار حكم آخر لهذه اللعبة');return;}
+        if(['Error: 404','Error: 410'].includes(String(error))){setNotice('انتهت صلاحية الغرفة');return;}
+        setNotice('جاري إعادة الاتصال…');
+      }
+      if(!disposed) timer=window.setTimeout(connect,document.hidden?6000:1600);
+    }
+    timer=window.setTimeout(connect,0);
+    return ()=>{disposed=true;clearTimeout(timer)};
+  },[session,retry]);
+  async function act(action:string,extra:object={}){
+    if(locked.current) return;
+    locked.current=true;
+    setBusy(true);
+    try{
+      accept(await request(action,extra));
+      setTeam(null);
+    }catch{
+      setNotice('تحقق من النتيجة بعد تحديث الاتصال');
+      setRetry(n=>n+1);
+    }finally{locked.current=false;setBusy(false)}
+  }
+  function reset(){
+    localStorage.removeItem(slot);
+    setView(undefined); setQr(''); setNotice(''); setCopied(false);
+    setSession(newSession());
+  }
+  const started=view?.phase==='playing';
+  const result=view?.phase==='finished';
+  const total=view?.cards.filter(c=>c.team!==null).length || 0;
+  const last=view && view.round+1===view.count;
+  return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
+    <header><b><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
+      <small>{judge?'لوحة الحكم':started?'السؤال '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
+    {notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
+      {!judge && <button onClick={reset}>غرفة جديدة</button>}</div>}
+    {!view && !notice && <h2>جاري تجهيز التحدّي…</h2>}
+    {view && !started && !result && (judge ?
+      <section className="ref-center"><Check size={44}/><h1>أنت الحكم</h1><p>بانتظار بدء اللعبة من شاشة الفريقين</p></section> :
+      <section className="ref-lobby">
+        <div className="ref-scan">{waiting ? <>
+          {qr && <img alt="رمز دخول الحكم" src={qr}/>}
+          <button onClick={async()=>{try{await navigator.clipboard.writeText(url); setCopied(true)}catch{window.prompt('انسخ رابط الحكم',url)}}}><Copy size={16}/>{copied?'تم النسخ':'نسخ رابط الحكم'}</button>
+        </> : <><Check size={46}/><h2>تم اختيار الحكم</h2></>}</div>
+        <div><h1>{waiting?'منو الحكم؟':'جاهزين للتحدّي؟'}</h1>
+        <p>{waiting?'خلّ الحكم يمسح الرمز بكاميرا تلفونه.':'الحكم يشوف الإجابات على تلفونه، والفريقين يشوفون الخانات.'}</p>
+        <div className="ref-teams">{names.map((n,i)=><label key={i}>الفريق {i?'الثاني':'الأول'}<input value={n} maxLength={22} onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
+        <button className="gold" disabled={busy||waiting||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={()=>act('start',{names:names.map(n=>n.trim())})}><Smartphone size={18}/>{waiting?'بانتظار الحكم':'ابدأ اللعبة'}</button>
+        </div>
+      </section>)}
+    {view && (started || result) && <>
+      <section className="ref-teams">{view.names.map((n,i)=>
+        <button key={i} className={'score side'+i} disabled={!judge||result||busy} aria-pressed={team===i} onClick={()=>setTeam(i)}><span>{n}</span><strong>{view.scores[i]}</strong></button>)}</section>
+      {result ? <section className="ref-center"><Trophy size={48}/><h1>{view.scores[0]===view.scores[1]?'تعادل الفريقين':'الفائز · '+view.names[view.scores[0]>view.scores[1]?0:1]}</h1>
+        {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
+      <><h1>{view.title}</h1>
+        <p>{judge ? (team===null?'اختَر الفريق اللي جاوب، بعدها اضغط على الإجابة':'سجّل الإجابة لـ '+view.names[team]) : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        <section className="ref-cards">{view.cards.map((card,i)=>
+          <button key={i} disabled={!judge||team===null||busy||card.team!==null}
+            className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
+            <b>{(i+1)*100}</b><span>{card.answer || <LockKeyhole size={17}/>}</span>
+            {card.team!==null && <small>{view.names[card.team]}</small>}
+          </button>)}</section>
+        {judge && <footer><button disabled={busy||!total} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
+          <button className="gold" disabled={busy} onClick={()=>{if(total===10||confirm(last?'إنهاء التحدّي وعرض النتيجة؟':'الانتقال للسؤال التالي وإغلاق الخانات المتبقية؟'))act('next')}}>{last?'النتيجة النهائية':'السؤال التالي'}<ArrowLeft size={16}/></button></footer>}
+      </>}
+    </>}
+  </main>
+}
