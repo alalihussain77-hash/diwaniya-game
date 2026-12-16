@@ -1,4 +1,4 @@
-import {draw, remember, previousMask} from '../lib/questionCycle.js';
+import {categoriesPerGame, draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
@@ -271,7 +271,7 @@ export default function Referee(){
     return ()=>{disposed=true;clearTimeout(timer)};
   },[session,retry]);
   async function createRoom(){
-    if (locked.current || !selected.length) return;
+    if (locked.current || selected.length !== categoriesPerGame) return;
     locked.current=true;
     setBusy(true);
     try {
@@ -334,12 +334,12 @@ export default function Referee(){
     {!judge && view && started && pending.length>0 && <ScoreReveal
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
-      <h1>اختاروا الفئات</h1>
-      <p>٥٠ سؤال لكل فئة • تلعبون سؤال من كل فئة بالترتيب</p>
+      <h1>اختاروا {categoriesPerGame.toLocaleString("ar-KW-u-nu-arab")} فئات</h1>
+      <p><strong className="category-count" role="status">اخترتوا {selected.length.toLocaleString("ar-KW-u-nu-arab")} من {categoriesPerGame.toLocaleString("ar-KW-u-nu-arab")}</strong> • {selected.length === categoriesPerGame ? 'للتبديل اضغطوا على فئة مختارة أول' : 'تلعبون سؤال من كل فئة بالترتيب'}</p>
       <div className="ref-options">{categories.map(({name,icon:Icon},id)=>{
         const position=selected.indexOf(id);
         return <div className="category-tile" key={id}>
-          <button className="category-select" disabled={busy} aria-pressed={position>=0} onClick={()=>
+          <button className="category-select" disabled={busy || (position < 0 && selected.length >= categoriesPerGame)} aria-pressed={position>=0} onClick={()=>
             setSelected(position>=0 ? selected.filter(n=>n!==id) : [...selected,id])}>
             <Icon aria-hidden="true"/>{name}{position>=0 && <b>{position+1}</b>}
           </button>
@@ -365,7 +365,7 @@ export default function Referee(){
         <input value={n} disabled={busy} maxLength={22} onFocus={e=>e.target.select()}
           onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
       {names[0].trim()===names[1].trim() && <p>اختاروا اسم مختلف لكل فريق</p>}
-      <button className="gold" disabled={busy||!selected.length||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={createRoom}>
+      <button className="gold" disabled={busy||selected.length !== categoriesPerGame||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={createRoom}>
         <QrCode size={19}/>{busy?'جاري التجهيز…':'عرض باركود الحكم'}</button>
       {notice && <p role="alert">{notice}</p>}
     </section>}

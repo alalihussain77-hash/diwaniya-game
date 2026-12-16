@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import extra from '../lib/challenges.js';
-import { count } from '../lib/questionCycle.js';
+import { count, categoriesPerGame } from '../lib/questionCycle.js';
 
 import extraTen from '../lib/extraTen.js';
 import variety from '../lib/variety.js';
@@ -166,7 +166,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
   const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/octet-stream'};
   try {
     if (action === 'create') {
-      if (!Array.isArray(categories) || categories.length < 1 || categories.length > rounds.length ||
+      if (!Array.isArray(categories) || categories.length !== categoriesPerGame ||
           new Set(categories).size !== categories.length ||
           categories.some(id => !Number.isInteger(id) || id < 0 || id >= rounds.length)) return send(400,{});
       if (!Array.isArray(names) || names.length !== 2 || names[0] === names[1] ||

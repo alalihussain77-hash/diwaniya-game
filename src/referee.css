@@ -291,3 +291,5 @@
   .arena .category-tile .category-select {padding:5px 3px;flex-direction:column;gap:2px;font-size:13px}
   .arena .category-help {width:30px;height:32px}
 }
+.arena .category-count {color:#ffd066}
+.ref-options .category-select:disabled {opacity:.48;cursor:not-allowed}
