@@ -53,7 +53,7 @@ function judgeUrl(session:Session) {
 }
 
 function ScoreReveal({event, name, currentRound, onDone}: {
-  event:Reveal; name:string; currentRound:number; onDone:()=>void;
+  event:Reveal; name:string; currentRound:number; onDone:(id:number)=>void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const trap = event.slot === null;
@@ -77,9 +77,25 @@ function ScoreReveal({event, name, currentRound, onDone}: {
       {opacity:1,transform:'scale(1)',offset:0.69},
       {opacity:0.95,transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}
     ];
-    const animation = element.animate(frames,{duration:1350,easing:'ease-in-out',fill:'forwards'});
-    animation.onfinish = onDone;
-    return ()=>{ animation.onfinish=null; animation.cancel(); };
+    // A cancelled or suspended animation must never block later answers.
+    const finish = () => onDone(event.id);
+    const fallback = window.setTimeout(finish, 1600);
+    let animation: Animation | undefined;
+    try {
+      animation = element.animate(frames,{duration:1350,easing:'ease-in-out',fill:'forwards'});
+      animation.onfinish = finish;
+      animation.oncancel = finish;
+    } catch {
+      finish();
+    }
+    return ()=>{
+      clearTimeout(fallback);
+      if (animation) {
+        animation.onfinish = null;
+        animation.oncancel = null;
+        animation.cancel();
+      }
+    };
   },[event.id,currentRound,onDone]);
   return <div key={event.id} className="ref-reveal" role="status">
     <div ref={panel} className={trap?'reveal-panel penalty':'reveal-panel'}>
@@ -95,7 +111,9 @@ export default function Referee(){
   const [view,setView] = useState<View>();
   const [pending,setPending] = useState<Reveal[]>([]);
   const lastVersion = useRef<number | undefined>(undefined);
-  const finishReveal = useCallback(()=>setPending(queue=>queue.slice(1)),[]);
+  const finishReveal = useCallback((id:number)=>{
+    setPending(queue=>queue[0]?.id===id ? queue.slice(1) : queue);
+  },[]);
   const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
   const [selected,setSelected] = useState<number[]>([]);
   const picking = !judge && !session.invite;
@@ -138,15 +156,15 @@ export default function Referee(){
   }
   function accept(data:View){
     if(live.current!==session) return;
-    if (data.serverTime < offsetSample.current) return;
+    const previous = lastVersion.current;
+    if (previous !== undefined && data.version < previous) return;
+    if (previous === data.version && data.serverTime < offsetSample.current) return;
     const firstSample = offsetSample.current === 0;
     offsetSample.current = data.serverTime;
     offset.current = data.serverTime - Date.now();
     setNow(previous => firstSample ? data.serverTime : Math.max(previous,data.serverTime));
-    const previous = lastVersion.current;
-    if (previous !== undefined && data.version < previous) return;
     if (!judge && previous !== undefined && data.version > previous) {
-      const events = data.reveals || [];
+      const events = (data.reveals || []).filter(event=>event.round===data.round);
       setPending(queue=>[
         ...queue.filter(item=>events.some(event=>event.id===item.id)),
         ...events.filter(event=>event.id>previous)
@@ -202,8 +220,20 @@ export default function Referee(){
     locked.current=true;
     setBusy(true);
     try{
-      accept(await request(action,extra));
-
+      try {
+        accept(await request(action,extra));
+      } catch (error) {
+        const temporary = error instanceof TypeError || error instanceof DOMException ||
+          (error instanceof Error && /^(429|5[0-9]{2})$/.test(error.message));
+        if (!temporary || (action !== 'award' && action !== 'trap')) throw error;
+        // Reconcile a lost response before retrying the original versioned action.
+        const current: View = await request('read');
+        if (current.version !== view?.version) {
+          accept(current);
+        } else {
+          accept(await request(action,extra));
+        }
+      }
     }catch{
       setNotice('تحقق من النتيجة بعد تحديث الاتصال');
       setRetry(n=>n+1);
