@@ -253,3 +253,14 @@
 .question-picker button b {color:#ffd066;padding-inline-end:6px}
 .arena .question-picker button:focus-visible {outline:2px solid #ffc348}
 .arena .question-picker .cancel-choice {justify-content:center;background:transparent;border-color:transparent;color:#c0cee7}
+
+/* Fit the expanded category picker on smaller displays. */
+@media (min-width: 950px) {
+  .arena .ref-picker {width:min(100%,1020px);gap:clamp(7px,1.4dvh,16px)}
+  .arena .ref-options button {min-height:clamp(66px,10dvh,104px);font-size:clamp(15px,1.4vw,19px);padding-block:6px;gap:4px}
+}
+@media (max-width: 949px) and (orientation: portrait) {
+  .arena .ref-options {gap:6px}
+  .arena .ref-options button {min-height:66px;padding:6px 3px;gap:4px;font-size:14px;line-height:1.35}
+  .arena .ref-options svg {width:19px;height:19px}
+}

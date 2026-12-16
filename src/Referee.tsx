@@ -2,7 +2,7 @@ import {draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Laugh, RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {Car, Music, Gamepad2, Share2, PawPrint, Medal, Drama, MoonStar, Landmark, Star, House, Blocks, Laugh, RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
   {name:'كرة القدم', icon:Volleyball},
@@ -16,6 +16,18 @@ const categories = [
   {name:'أفلام', icon:Film},
   {name:'مسلسلات', icon:Tv},
   {name:'الونس والضحك', icon:Laugh},
+  {name:'السيارات', icon:Car},
+  {name:'الأغاني', icon:Music},
+  {name:'الألعاب الإلكترونية', icon:Gamepad2},
+  {name:'السوشيال ميديا', icon:Share2},
+  {name:'الحيوانات', icon:PawPrint},
+  {name:'الرياضات المختلفة', icon:Medal},
+  {name:'المسرحيات', icon:Drama},
+  {name:'الدين الإسلامي', icon:MoonStar},
+  {name:'التاريخ', icon:Landmark},
+  {name:'المشاهير', icon:Star},
+  {name:'البيت', icon:House},
+  {name:'أيام الطفولة', icon:Blocks},
 ];
 
 type Reveal = {

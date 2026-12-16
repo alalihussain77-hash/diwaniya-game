@@ -6,6 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import extra from '../lib/challenges.js';
 import { count } from '../lib/questionCycle.js';
 
+import extraTen from '../lib/extraTen.js';
 import variety from '../lib/variety.js';
 import { topics } from '../lib/topics.js';
 
@@ -63,7 +64,7 @@ const originals = [
 ];
 // A referee may reconnect to a room created before the new bank was released.
 const legacy = originals.map((q,i)=>[q,...extra[i]]);
-const rounds = variety.map((qs,i)=>originals[i] ? [originals[i],...qs] : qs);
+const rounds = [...variety,...extraTen].map((qs,i)=>originals[i] ? [originals[i],...qs] : qs);
 
 function questionFor(state: Room, round = state.round) {
   return (state.bank ? rounds : legacy)[state.categories[round]][state.ids?.[round] ?? 0];
