@@ -2,32 +2,55 @@ import {draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
-import {Car, Music, Gamepad2, Share2, PawPrint, Medal, Drama, MoonStar, Landmark, Star, House, Blocks, Laugh, RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
+import {CircleAlert, X, Car, Music, Gamepad2, Share2, PawPrint, Medal, Drama, MoonStar, Landmark, Star, House, Blocks, Laugh, RefreshCw, Crown, Globe, Lightbulb, Film, Tv, Timer, TriangleAlert, Trophy, Volleyball, Shield, Utensils, MapPin, Plane, Soup, QrCode, LockKeyhole, Check, Undo2, Copy, ArrowLeft} from 'lucide-react';
 
 const categories = [
-  {name:'كرة القدم', icon:Volleyball},
-  {name:'الأندية', icon:Shield},
-  {name:'المطاعم', icon:Utensils},
-  {name:'الكويت', icon:MapPin},
-  {name:'السفر', icon:Plane},
-  {name:'الأكل', icon:Soup},
-  {name:'دول وقارات', icon:Globe},
-  {name:'ثقافة عامة', icon:Lightbulb},
-  {name:'أفلام', icon:Film},
-  {name:'مسلسلات', icon:Tv},
-  {name:'الونس والضحك', icon:Laugh},
-  {name:'السيارات', icon:Car},
-  {name:'الأغاني', icon:Music},
-  {name:'الألعاب الإلكترونية', icon:Gamepad2},
-  {name:'السوشيال ميديا', icon:Share2},
-  {name:'الحيوانات', icon:PawPrint},
-  {name:'الرياضات المختلفة', icon:Medal},
-  {name:'المسرحيات', icon:Drama},
-  {name:'الدين الإسلامي', icon:MoonStar},
-  {name:'التاريخ', icon:Landmark},
-  {name:'المشاهير', icon:Star},
-  {name:'البيت', icon:House},
-  {name:'أيام الطفولة', icon:Blocks},
+  {name:'كرة القدم', icon:Volleyball,
+    about:'منتخبات ولاعبين ومدربين ومواقف من تاريخ كأس العالم وقوانين الملعب.', example:'منو كان بقائمة الأرجنتين في مونديال ٢٠٢٢؟'},
+  {name:'الأندية', icon:Shield,
+    about:'تخمّنون اسم النادي من بطولاته ونتايجه ومشاركاته بالدوريات المحلية والعالمية.', example:'شنو الأندية اللي شاركت بمسابقات كرة القدم الكويتية؟'},
+  {name:'المطاعم', icon:Utensils,
+    about:'سلاسل مطاعم وأطباق تلقونها بالمنيو وطرق تطلبون فيها أكلكم.', example:'شنو تطلبون من المازة بمطعم لبناني؟'},
+  {name:'الكويت', icon:MapPin,
+    about:'من مناطق الكويت وجزرها إلى نجوم الدراما الكويتية وأعمالهم.', example:'شنو المسلسلات اللي شاركت فيها حياة الفهد؟'},
+  {name:'السفر', icon:Plane,
+    about:'مدن ووجهات ورموز مطارات ووسائل تنقّل تستخدمونها بالرحلات.', example:'شلون يتنقّل السائح من غير ما يسوق بنفسه؟'},
+  {name:'الأكل', icon:Soup,
+    about:'مكوّنات وأصناف من مطابخ مختلفة، من الفواكه إلى الحلويات.', example:'شنو تعرفون من أنواع الحمضيات؟'},
+  {name:'دول وقارات', icon:Globe,
+    about:'تحدّدون الدول حسب القارة أو المنطقة الجغرافية أو موقع العاصمة.', example:'أي دول عربية عواصمها في آسيا؟'},
+  {name:'ثقافة عامة', icon:Lightbulb,
+    about:'أسئلة من أكثر من مجال، منها العلوم والموسيقى والرياضة.', example:'شنو الآلات الموسيقية اللي تعزفون عليها بالنفخ؟'},
+  {name:'أفلام', icon:Film,
+    about:'تربطون الأفلام بنجومها ومخرجينها والجوائز اللي فازت فيها.', example:'شنو الأفلام اللي مثّل فيها ليوناردو دي كابريو؟'},
+  {name:'مسلسلات', icon:Tv,
+    about:'مسلسلات أجنبية تخمّنونها من قصتها أو شبكتها، وأسئلة عن طاقم التمثيل.', example:'شنو المسلسلات الأمريكية اللي تدور حول المحامين والقضايا؟'},
+  {name:'الونس والضحك', icon:Laugh,
+    about:'مواقف من سوالف الربع والبيت. خمّنوا الردود الطريفة اللي على اللوحة.', example:'رفيجكم يقول «أنا بالطريج»… وين تتوقّعونه للحين؟'},
+  {name:'السيارات', icon:Car,
+    about:'ماركات وموديلات وقطع بالسيارة، ومواقف تمر عليكم بالكراج.', example:'شنو تعرفون من موديلات تويوتا؟'},
+  {name:'الأغاني', icon:Music,
+    about:'مطربين وأغاني عربية وآلات موسيقية وأجواء الحفلات.', example:'شنو تتذكرون من أغاني فيروز؟'},
+  {name:'الألعاب الإلكترونية', icon:Gamepad2,
+    about:'من ألعاب الموبايل والكونسول إلى شخصيات الألعاب ومراحلها.', example:'شنو تقدرون تبنون في ماينكرافت؟'},
+  {name:'السوشيال ميديا', icon:Share2,
+    about:'تطبيقات وستوريّات وتصوير ومونتاج، من نشر البوست إلى تفاعل المتابعين.', example:'شنو تقدرون تضيفون للستوري؟'},
+  {name:'الحيوانات', icon:PawPrint,
+    about:'حيوانات من البر والبحر، وأصواتها وأسماء صغارها وطريقة حركتها.', example:'شنو تعرفون من أسماء صغار الحيوانات؟'},
+  {name:'الرياضات المختلفة', icon:Medal,
+    about:'ألعاب فردية وجماعية ومعدّات رياضية ومصطلحات تسمعونها بالمباريات.', example:'شنو الرياضات اللي تحتاج مضرب؟'},
+  {name:'المسرحيات', icon:Drama,
+    about:'مسرحيات كويتية ومصرية ونجومها، ومواقف تصير على الخشبة وبالكواليس.', example:'شنو تتذكرون من المسرحيات الكويتية؟'},
+  {name:'الدين الإسلامي', icon:MoonStar,
+    about:'سور القرآن الكريم وقصص الأنبياء والصحابة والأخلاق الإسلامية.', example:'شنو السور اللي تتذكرونها من جزء عمّ؟'},
+  {name:'التاريخ', icon:Landmark,
+    about:'حضارات وشخصيات واختراعات ومعالم، وفيها أسئلة عن تراث الخليج.', example:'شنو المهن اللي كانت معروفة بالخليج قديماً؟'},
+  {name:'المشاهير', icon:Star,
+    about:'تخمّنون أسماء شخصيات عربية وعالمية حسب مجال شهرتها، من الفن إلى العلوم.', example:'منو تعرفون من شعراء العرب؟'},
+  {name:'البيت', icon:House,
+    about:'أغراض بكل غرفة وشغل البيت والمواقف اليومية اللي تصير فيه.', example:'شنو الأشياء الصغيرة اللي دايم تضيع بالبيت؟'},
+  {name:'أيام الطفولة', icon:Blocks,
+    about:'كرتون وألعاب شعبية وذكريات من البقالة والعيد وطلعات العايلة.', example:'شنو كنتوا تشترون بمصروفكم من البقالة؟'},
 ];
 
 type Reveal = {
@@ -151,6 +174,11 @@ export default function Referee(){
   const [session,setSession] = useState(getSession);
   const [view,setView] = useState<View>();
   const [pending,setPending] = useState<Reveal[]>([]);
+  const [info,setInfo] = useState<number|null>(null);
+  const help = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{
+    if (info !== null) help.current?.showModal();
+  },[info]);
   const picker = useRef<HTMLDialogElement>(null);
   const lastVersion = useRef<number | undefined>(undefined);
   const finishReveal = useCallback((id:number)=>{
@@ -310,11 +338,29 @@ export default function Referee(){
       <p>٥٠ سؤال لكل فئة • تلعبون سؤال من كل فئة بالترتيب</p>
       <div className="ref-options">{categories.map(({name,icon:Icon},id)=>{
         const position=selected.indexOf(id);
-        return <button key={id} disabled={busy} aria-pressed={position>=0} onClick={()=>
-          setSelected(position>=0 ? selected.filter(n=>n!==id) : [...selected,id])}>
-          <Icon aria-hidden="true"/>{name}{position>=0 && <b>{position+1}</b>}
-        </button>
+        return <div className="category-tile" key={id}>
+          <button className="category-select" disabled={busy} aria-pressed={position>=0} onClick={()=>
+            setSelected(position>=0 ? selected.filter(n=>n!==id) : [...selected,id])}>
+            <Icon aria-hidden="true"/>{name}{position>=0 && <b>{position+1}</b>}
+          </button>
+          <button className="category-help" type="button" disabled={busy} aria-label={'شرح فئة '+name}
+            aria-haspopup="dialog" onClick={()=>setInfo(id)}>
+            <CircleAlert aria-hidden="true" size={19}/>
+          </button>
+        </div>
       })}</div>
+      <dialog ref={help} className="category-about" aria-labelledby="category-heading"
+        aria-describedby="category-description" onClose={()=>setInfo(null)}
+        onClick={e=>{if(e.target===e.currentTarget) help.current?.close()}}>
+        {info!==null && <section>
+          <header>
+            <h2 id="category-heading">{categories[info].name}</h2>
+            <button type="button" aria-label="إغلاق الشرح" onClick={()=>help.current?.close()}><X size={21}/></button>
+          </header>
+          <p id="category-description">{categories[info].about}</p>
+          <div><strong>مثال على السؤال</strong><p>{categories[info].example}</p></div>
+        </section>}
+      </dialog>
       <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
         <input value={n} disabled={busy} maxLength={22} onFocus={e=>e.target.select()}
           onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>

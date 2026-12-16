@@ -60,11 +60,11 @@
   width:min(100%,800px); margin:auto; display:grid; gap:clamp(8px,2dvh,18px);
 }
 .ref-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ref-options button {
+.ref-options .category-select {
   position:relative;flex-direction:column;min-height:clamp(76px,12dvh,130px);
   font-size:clamp(14px,2vw,20px);background:linear-gradient(135deg,#223b60,#111f3c);
 }
-.ref-options button[aria-pressed=true] {border-color:#ffc348;background:#43351e;color:#ffe3a4}
+.ref-options .category-select[aria-pressed=true] {border-color:#ffc348;background:#43351e;color:#ffe3a4}
 .ref-options svg {color:#ffc348}
 .ref-options b {
   position:absolute;top:5px;left:6px;background:#ffc348;color:#131d30;
@@ -92,7 +92,7 @@
   .ref-display .ref-cards small {max-width:95%}
 }
 @media (orientation:landscape) and (max-height:540px) {
-  .ref-options button {min-height:36px;flex-direction:row;padding:4px 20px;gap:6px}
+  .ref-options .category-select {min-height:36px;flex-direction:row;padding:4px 20px;gap:6px}
   .ref-options svg {width:17px;height:17px}
   .ref-picker,.ref-options {gap:4px}
   .ref-picker .gold {padding:5px}
@@ -195,8 +195,7 @@
 
 @media (min-width: 650px) {
   .ref-options {grid-template-columns:repeat(6,minmax(0,1fr))}
-  .ref-options button {padding-inline:5px}
-  .ref-options button[aria-pressed=true] {padding-inline-start:24px}
+  .ref-options .category-select {padding-inline:5px}
   .ref-options b {left:auto;right:4px}
 }
 .ref-cards button span {overflow-wrap:anywhere;unicode-bidi:plaintext}
@@ -257,10 +256,38 @@
 /* Fit the expanded category picker on smaller displays. */
 @media (min-width: 950px) {
   .arena .ref-picker {width:min(100%,1020px);gap:clamp(7px,1.4dvh,16px)}
-  .arena .ref-options button {min-height:clamp(66px,10dvh,104px);font-size:clamp(15px,1.4vw,19px);padding-block:6px;gap:4px}
+  .arena .ref-options .category-select {min-height:clamp(66px,10dvh,104px);font-size:clamp(15px,1.4vw,19px);padding-block:6px;gap:4px}
 }
 @media (max-width: 949px) and (orientation: portrait) {
   .arena .ref-options {gap:6px}
-  .arena .ref-options button {min-height:66px;padding:6px 3px;gap:4px;font-size:14px;line-height:1.35}
+  .arena .ref-options .category-select {min-height:66px;padding:6px 3px;gap:4px;font-size:14px;line-height:1.35}
   .arena .ref-options svg {width:19px;height:19px}
+}
+
+.category-tile {position:relative;min-width:0}
+.ref-options .category-select {width:100%;height:100%}
+.ref-options .category-tile b {right:5px;left:auto}
+.arena .category-help {
+  position:absolute;left:0;top:0;width:36px;height:36px;padding:0;
+  background:transparent;border:0;border-radius:12px;
+}
+.arena .category-help:hover,.arena .category-help:focus-visible {background:#ffca4926}
+.arena .category-help:focus-visible {outline:2px solid #ffc348}
+.arena .category-about {
+  margin:auto;padding:0;width:min(91vw,420px);max-height:90dvh;overflow:auto;
+  color:#fff;background:linear-gradient(145deg,#192f50,#0d192e);
+  border:1px solid #465b7a;border-radius:20px;text-align:right;
+  box-shadow:0 20px 65px #0007;
+}
+.category-about::backdrop {background:#020918c9}
+.category-about section {padding:18px}
+.arena .category-about h2 {font-size:21px;color:#ffd066}
+.arena .category-about button {padding:0;width:36px;height:36px;border-radius:50%}
+.arena .category-about p {font-size:16px;line-height:1.85;color:#edf3ff}
+.category-about section>p {margin:15px 0}
+.category-about section>div {background:#09172d;border-radius:13px;padding:12px 15px}
+.category-about strong {color:#ffd066;font-size:14px}
+@media (orientation:landscape) and (max-height:540px) {
+  .arena .category-tile .category-select {padding:5px 3px;flex-direction:column;gap:2px;font-size:13px}
+  .arena .category-help {width:30px;height:32px}
 }
