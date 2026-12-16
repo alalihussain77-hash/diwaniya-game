@@ -44,8 +44,10 @@ type Room = {
 };
 
 const turnDuration = 30_000;
-function startTurns(): [number, number] {
-  const firstEnd = Date.now() + turnDuration;
+function startTurns(team = 0): [number, number] {
+  const now = Date.now();
+  const firstEnd = now + turnDuration;
+  if (team === 1) return [now, firstEnd];
   return [firstEnd, firstEnd + turnDuration];
 }
 const deductions = [200, 300, 400, 500];
@@ -109,7 +111,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         const active = state.deadlines.findIndex(end => end > now);
         if (action === 'restartTurn' && (team === 0 || team === 1)) {
           // Starting the first team also schedules the automatic handoff.
-          state.deadlines = team === 0 ? startTurns() : [now, now + turnDuration];
+          state.deadlines = startTurns(team);
         } else if (action === 'endTurn' && active !== -1 && team === active) {
           state.deadlines[active] = now;
           if (active === 0) state.deadlines[1] = now + turnDuration;
@@ -120,8 +122,13 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           if (!Number.isInteger(index) || index < 0 || index >= size) return send(400,{});
           if (state.picks.some(p => p.round === state.round && !!p.trap === trap && p.index === index)) return send(409,{});
           state.picks.push({index,team,round:state.round,trap,version:state.version+1});
+          state.deadlines = startTurns(1 - active);
         } else if (action === 'undo' && last?.round === state.round) {
           state.picks.pop();
+          // Undo the handoff only when the referee hasn't subsequently changed turns.
+          if (last.version === state.version && active === 1 - last.team) {
+            state.deadlines = startTurns(last.team);
+          }
         } else if (action === 'next') {
           if (state.round + 1 === state.categories.length) {
             state.phase = 'finished';

@@ -276,7 +276,7 @@ export default function Referee(){
         {!judge && <button className="gold" onClick={reset}>لعبة جديدة</button>}</section> :
       <><h1>{view.title}</h1>
         <p>{judge ? (team!==-1?'الدور على '+view.names[team]:'انتهى وقت الفريقين') : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
-        {judge && <p className="turn-hint">اضغط على اسم أي فريق لبدء ٣٠ ثانية جديدة له</p>}
+        {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
           <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
