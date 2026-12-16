@@ -107,7 +107,10 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         const last = state.picks.at(-1);
         const now = Date.now();
         const active = state.deadlines.findIndex(end => end > now);
-        if (action === 'endTurn' && active !== -1 && team === active) {
+        if (action === 'restartTurn' && (team === 0 || team === 1)) {
+          // Starting the first team also schedules the automatic handoff.
+          state.deadlines = team === 0 ? startTurns() : [now, now + turnDuration];
+        } else if (action === 'endTurn' && active !== -1 && team === active) {
           state.deadlines[active] = now;
           if (active === 0) state.deadlines[1] = now + turnDuration;
         } else if (action === 'award' || action === 'trap') {
