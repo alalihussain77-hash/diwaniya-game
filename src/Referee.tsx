@@ -1,3 +1,4 @@
+import {draw, record} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
@@ -22,6 +23,7 @@ type Reveal = {
 };
 
 type View = {
+  shown?: [number,number][];
   reveals?: Reveal[];
   deadlines:number[];
   serverTime:number;
@@ -194,6 +196,9 @@ export default function Referee(){
         ...events.filter(event=>event.id>previous)
       ]);
     }
+    if (!judge && data.version !== previous) {
+      for (const [id, question] of data.shown ?? []) record(id, question, session.room);
+    }
     lastVersion.current = data.version;
     setView(data);
     setNotice('');
@@ -226,7 +231,7 @@ export default function Referee(){
     locked.current=true;
     setBusy(true);
     try {
-      const {invite}=await request('create',{categories:selected,names:names.map(n=>n.trim())});
+      const {invite}=await request('create',{categories:selected,ids:selected.map(draw),names:names.map(n=>n.trim())});
       const created={...session,invite};
       localStorage.setItem(slot,JSON.stringify(created));
       setNotice('');
@@ -286,7 +291,7 @@ export default function Referee(){
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
       <h1>اختاروا الفئات</h1>
-      <p>سؤال واحد لكل فئة، بنفس ترتيب اختياركم</p>
+      <p>٥٠ سؤال لكل فئة • تلعبون سؤال من كل فئة بالترتيب</p>
       <div className="ref-options">{categories.map(({name,icon:Icon},id)=>{
         const position=selected.indexOf(id);
         return <button key={id} disabled={busy} aria-pressed={position>=0} onClick={()=>

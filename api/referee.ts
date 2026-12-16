@@ -3,6 +3,9 @@ import { turnClock } from '../lib/turnClock.js';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import extra from '../lib/challenges.js';
+import { count } from '../lib/questionCycle.js';
+
 const rounds = [
   {
     title: 'عدّد الفائزين بالكرة الذهبية للرجال من ١٩٩٨ إلى ٢٠٠٧ شاملًا',
@@ -54,12 +57,16 @@ const rounds = [
     answers: ['Breaking Bad','Game of Thrones','The Crown','Succession','Shōgun','Mad Men','The Sopranos','Homeland','The Handmaid’s Tale','24'],
     traps: ['Better Call Saul','Lost','Stranger Things','House of Cards']
   }
-];
+].map((original, i) => [original, ...extra[i]]);
+
+function questionFor(state: Room, round = state.round) {
+  return rounds[state.categories[round]][state.ids?.[round] ?? 0];
+}
 
 type Room = {
   host: string; invite: string; judge?: string; expires: number;
   phase: 'waiting' | 'ready' | 'playing' | 'finished';
-  categories: number[]; names: string[]; round: number; version: number;
+  ids?: number[]; categories: number[]; names: string[]; round: number; version: number;
   deadlines: [number, number];
   carriedScores?: number[];
   picks: { version?: number; trap?: boolean; index: number; team: number; round: number }[];
@@ -115,7 +122,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     res.end(JSON.stringify(data));
   }
   if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) return send(405,{});
-  const { action, room, key, invite, version, index, team, names, categories } = req.body || {};
+  const { action, room, key, invite, version, index, team, names, categories, ids } = req.body || {};
   if (!validKey(room) || !validKey(key)) return send(400,{});
   const path = 'referee/' + room + '.json';
   const options = {access:'private' as const, addRandomSuffix:false, contentType:'application/octet-stream'};
@@ -126,9 +133,11 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           categories.some(id => !Number.isInteger(id) || id < 0 || id >= rounds.length)) return send(400,{});
       if (!Array.isArray(names) || names.length !== 2 || names[0] === names[1] ||
           !names.every(n => typeof n === 'string' && n.trim() && n.length <= 22)) return send(400,{});
+      if (ids !== undefined && (!Array.isArray(ids) || ids.length !== categories.length ||
+          ids.some(n => !Number.isInteger(n) || n < 0 || n >= count))) return send(400,{});
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', names, categories, round:0, version:0, deadlines:[0,0], picks:[]
+        phase:'waiting', names, categories, ids, round:0, version:0, deadlines:[0,0], picks:[]
       };
       await put(path,encodeRoom(initial),options);
       return send(200,{invite:initial.invite});
@@ -171,7 +180,7 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
         } else if (action === 'award' || action === 'trap') {
           if (team !== active) return send(409,{});
           const trap = action === 'trap';
-          const size = trap ? deductions.length : rounds[state.categories[state.round]].answers.length;
+          const size = trap ? deductions.length : questionFor(state).answers.length;
           if (!Number.isInteger(index) || index < 0 || index >= size) return send(400,{});
           if (state.picks.some(p => p.round === state.round && !!p.trap === trap && p.index === index)) return send(409,{});
           state.picks.push({index,team,round:state.round,trap,version:state.version+1});
@@ -200,7 +209,9 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
     }
     const scores = scoresFor(state);
     const category = state.categories[state.round];
-    const question = rounds[category];
+    const question = questionFor(state);
+    const shown = host && (state.phase === 'playing' || state.phase === 'finished')
+      ? state.categories.slice(0,state.round+1).map((id,i)=>[id,state.ids?.[i] ?? 0]) : undefined;
     const open = state.phase === 'playing';
     const cards = open ? question.answers.map((answer,i) => {
       const pick = state.picks.find(p=>!p.trap && p.round===state.round && p.index===i);
@@ -215,9 +226,9 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
       id:p.version, team:p.team, round:p.round,
       points:p.trap ? -deductions[p.index] : (p.index + 1) * 100,
       slot:p.trap ? null : p.index,
-      answer:p.trap ? null : rounds[state.categories[p.round]].answers[p.index]
+      answer:p.trap ? null : questionFor(state,p.round).answers[p.index]
     })) : undefined;
-    send(200,{phase:state.phase, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
+    send(200,{phase:state.phase, shown, reveals, traps, turnDuration, deadlines:state.deadlines, serverTime:Date.now(), version:state.version, names:state.names, scores,
       title:open ? question.title : '', round:state.round, category, count:state.categories.length, cards});
   } catch (err) {
     if (err instanceof BlobPreconditionFailedError) return send(409,{reason:'write-conflict'});
