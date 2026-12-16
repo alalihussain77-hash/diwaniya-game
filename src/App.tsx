@@ -1,3 +1,4 @@
+import { ModeChoice, type Mode } from './components/ModeChoice';
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { collection, addDoc, doc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
@@ -20,6 +21,8 @@ import { SecretActorCard } from './components/SecretActorCard';
 import { createLocalGuestUser, LOCAL_GUEST_UID, isLocalGuestUser, localGuestFallbackEnabled } from './lib/localTesting';
 import { sound } from './utils/sound';
 import { Sparkles, Layers, Zap, CheckCircle2, Trophy, HelpCircle } from 'lucide-react';
+
+const TenChallenge = React.lazy(()=>import("./Referee"));
 
 export default function App() {
   // Check if current URL is a secret scan QR view for mobile actors
@@ -47,6 +50,9 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
 
   const [stage, setStage] = useState<GameStage>('team-setup');
+  const [mode,setMode] = useState<Mode>('quiz');
+  const [matchId,setMatchId] = useState(()=>crypto.randomUUID());
+  useEffect(()=>{ window.scrollTo(0,0); },[stage]);
   const [categories, setCategories] = useState<Category[]>(() => getRandomizedCategories(INITIAL_CATEGORIES || []));
 
   // Teams State
@@ -97,6 +103,23 @@ export default function App() {
   const [gamesBalance, setGamesBalance] = useState<number>(0);
   const [showBuyCreditsModal, setShowBuyCreditsModal] = useState<boolean>(false);
 
+  function restoreMatch(uid:string) {
+    try {
+      const saved=JSON.parse(localStorage.getItem('diwaniya_active_game_session') || 'null');
+      if (!saved || (saved.uid && saved.uid!==uid) || !saved.team1 || !saved.team2) return false;
+      if (saved.stage==='playing' && Array.isArray(saved.categories)) setCategories(saved.categories);
+      else if (saved.stage!=='ten' || !saved.matchId) return false;
+      setStage(saved.stage);
+      setMode(saved.mode || 'quiz');
+      if(saved.matchId) setMatchId(saved.matchId);
+      setGamePhase(saved.gamePhase || 'general');
+      setTeam1(saved.team1);
+      setTeam2(saved.team2);
+      setActiveTurnTeamId(saved.activeTurnTeamId || 'team1');
+      return true;
+    } catch { return false; }
+  }
+
   // Auth Listener & Used Questions Sync
   useEffect(() => {
     if (localGuestFallbackEnabled) {
@@ -119,6 +142,7 @@ export default function App() {
       );
       setGamesBalance(Number.isFinite(savedBalance) ? Math.max(0, savedBalance) : 5);
       setCategories(getRandomizedCategories(INITIAL_CATEGORIES || [], LOCAL_GUEST_UID));
+      restoreMatch(LOCAL_GUEST_UID);
       setAuthLoading(false);
       return;
     }
@@ -142,28 +166,9 @@ export default function App() {
           await syncUsedQuestionsFromFirestore(null);
         }
 
-        // Restore active game session if page was refreshed during playing
-        const savedSession = localStorage.getItem('diwaniya_active_game_session');
-        if (savedSession) {
-          try {
-            const parsed = JSON.parse(savedSession);
-            if (parsed && parsed.stage && Array.isArray(parsed.categories)) {
-              setStage(parsed.stage);
-              if (parsed.gamePhase) setGamePhase(parsed.gamePhase);
-              if (parsed.team1) setTeam1(parsed.team1);
-              if (parsed.team2) setTeam2(parsed.team2);
-              if (parsed.categories) setCategories(parsed.categories);
-              if (parsed.activeTurnTeamId) setActiveTurnTeamId(parsed.activeTurnTeamId);
-            } else {
-              setCategories(getRandomizedCategories(INITIAL_CATEGORIES || [], currentUser?.uid));
-            }
-          } catch (e) {
-            setCategories(getRandomizedCategories(INITIAL_CATEGORIES || [], currentUser?.uid));
-          }
-        } else {
+        if (!currentUser || !restoreMatch(currentUser.uid)) {
           setCategories(getRandomizedCategories(INITIAL_CATEGORIES || [], currentUser?.uid));
         }
-
         setAuthLoading(false);
       },
       (error) => {
@@ -218,23 +223,25 @@ export default function App() {
 
   // Persist Active Game Session on State Updates
   useEffect(() => {
-    if (stage === 'playing') {
+    if (authLoading || !user) return;
+    if (stage === 'playing' || stage === 'ten') {
       const sessionData = {
-        stage,
+        uid:user.uid, mode, matchId, stage,
         gamePhase,
         team1,
         team2,
-        categories,
+        categories:stage === "playing" ? categories : undefined,
         activeTurnTeamId,
       };
       localStorage.setItem('diwaniya_active_game_session', JSON.stringify(sessionData));
-    } else if (stage === 'game-over' || stage === 'team-setup') {
+    } else if (stage === 'game-over' || stage === 'team-setup' || stage === 'mode') {
       localStorage.removeItem('diwaniya_active_game_session');
     }
-  }, [stage, gamePhase, team1, team2, categories, activeTurnTeamId]);
+  }, [stage, gamePhase, team1, team2, categories, activeTurnTeamId, authLoading,user,mode,matchId]);
 
   const handleSignOut = async () => {
     try {
+      handleResetGame();
       const wasLocalGuest = isLocalGuestUser(user as any);
       localStorage.removeItem('diwaniya_active_game_session');
       localStorage.removeItem('diwaniya_local_guest_user');
@@ -254,12 +261,12 @@ export default function App() {
   };
 
   // Save score and match history directly to Firestore
-  const saveGameToFirestore = async () => {
+  const saveGameToFirestore = async (scores = [team1.score,team2.score]) => {
     if (!user || isLocalGuestUser(user as any)) return;
     try {
-      const winnerName = team1.score > team2.score 
+      const winnerName = scores[0] > scores[1] 
         ? (team1.name || 'الفريق الأول') 
-        : team2.score > team1.score 
+        : scores[1] > scores[0] 
           ? (team2.name || 'الفريق الثاني') 
           : 'تعادل';
 
@@ -269,11 +276,11 @@ export default function App() {
         userEmail: user.email || '',
         team1Name: team1.name || 'الفريق الأول',
         team2Name: team2.name || 'الفريق الثاني',
-        team1Score: team1.score,
-        team2Score: team2.score,
+        team1Score: scores[0],
+        team2Score: scores[1],
         winner: winnerName,
         completedAt: new Date().toISOString(),
-        gamePhase: gamePhase,
+        gamePhase: mode==='both' ? 'combined' : gamePhase,
       });
 
     } catch (e) {
@@ -424,6 +431,16 @@ export default function App() {
     setActiveQuestion(null);
   };
 
+  function finishQuestions(){
+    setActiveQuestion(null);
+    setShowPhaseTransitionModal(false);
+    setShowPhase1IntroModal(false);
+    setStage(mode==='both' ? 'ten' : 'game-over');
+  }
+  function finishManually(){
+    if(mode==='both' && !window.confirm('تنهون الأسئلة الحين وتنتقلون لتحدّي العشرة بنفس النقاط؟')) return;
+    finishQuestions();
+  }
   // Monitor automatic game completion
   useEffect(() => {
     if (stage !== 'playing') return;
@@ -449,15 +466,15 @@ export default function App() {
 
     if (allPlayedQuestions.length > 0 && totalUnanswered === 0) {
       sound.playFanfare();
-      setStage('game-over');
+      finishQuestions();
     } else if (gamePhase === 'general' && generalQuestions.length > 0 && generalUnanswered === 0) {
       sound.playFanfare();
       setShowPhaseTransitionModal(true);
     } else if (gamePhase === 'specific' && specificQuestions.length > 0 && specificUnanswered === 0) {
       sound.playFanfare();
-      setStage('game-over');
+      finishQuestions();
     }
-  }, [categories, gamePhase, stage]);
+  }, [categories, gamePhase, stage, mode]);
 
   const handleProceedToSpecificPhase = () => {
     if (!showPhaseTransitionModal) {
@@ -480,7 +497,7 @@ export default function App() {
 
   const handleBackStep = () => {
     if (stage === 'draft-general') {
-      setStage('team-setup');
+      setStage('mode');
     } else if (stage === 'draft-specific') {
       setStage('draft-general');
     } else if (stage === 'playing') {
@@ -497,6 +514,12 @@ export default function App() {
   };
 
   const handleResetGame = () => {
+    localStorage.removeItem('ten:host:'+matchId);
+    localStorage.removeItem('ten:completed:'+matchId);
+    setMatchId(crypto.randomUUID());
+    setMode('quiz');
+    setActiveTurnTeamId('team1');
+    setHasSavedGameResults(false);
     sound.playClick();
     setStage('team-setup');
     setGamePhase('general');
@@ -630,6 +653,16 @@ export default function App() {
     }
   }, [stage, hasSavedGameResults, user]);
 
+  function finishCombined(scores:number[]){
+    if (mode!=='both' || !user || hasSavedGameResults) return;
+    const key='ten:completed:'+matchId;
+    if(localStorage.getItem(key)) return;
+    localStorage.setItem(key,'1');
+    setHasSavedGameResults(true);
+    deductOneGameBalance();
+    saveGameToFirestore(scores);
+  }
+
   // Filter 8 drafted categories for game board
   const draftedCategories = (categories || []).filter(
     (c) => c && (c.selectedByTeamId === 'team1' || c.selectedByTeamId === 'team2')
@@ -646,6 +679,13 @@ export default function App() {
     );
   }
 
+  if(stage==='ten' && user){
+    return <React.Suspense fallback={<div className="arena">جاري تجهيز تحدّي العشرة…</div>}>
+      <TenChallenge match={{id:matchId,names:[team1.name,team2.name],scores:[team1.score,team2.score],combined:mode==='both'}}
+        onBack={mode==='ten' ? ()=>setStage('mode') : undefined}
+        onComplete={finishCombined} onNewGame={handleResetGame}/>
+    </React.Suspense>
+  }
   return (
     <div className="min-h-screen bg-[#0B132B] text-slate-100 flex flex-col font-['Cairo',sans-serif] selection:bg-amber-500 selection:text-slate-950">
       {/* Auth Gate Screen */}
@@ -666,7 +706,7 @@ export default function App() {
         onOpenRules={() => setShowRules(true)}
         onBackStep={handleBackStep}
         onEditSelections={handleEditSelections}
-        onFinishGame={() => setStage('game-over')}
+        combined={mode==='both'} onFinishGame={mode==='both' && gamePhase==='general' ? undefined : finishManually}
       />
 
       {/* Main View Area */}
@@ -680,10 +720,16 @@ export default function App() {
             onUpdateTeam1={(data) => setTeam1((prev) => ({ ...prev, ...data }))}
             onUpdateTeam2={(data) => setTeam2((prev) => ({ ...prev, ...data }))}
             onUpdateSettings={handleUpdateSettings}
-            onStartDrafting={() => setStage('draft-general')}
+            onStartDrafting={() => setStage('mode')}
           />
         )}
 
+        {stage==='mode' && <ModeChoice names={[team1.name,team2.name]}
+          back={()=>setStage('team-setup')}
+          choose={choice=>{
+            setMode(choice);
+            setStage(choice==='ten'?'ten':'draft-general');
+          }}/>}
         {/* STAGE 2: DRAFT GENERAL CATEGORIES */}
         {stage === 'draft-general' && (
           <GeneralCategoryDraft
@@ -734,7 +780,7 @@ export default function App() {
               }}
               onSwitchPhase={(phase) => setGamePhase(phase)}
               onProceedToSpecificPhase={handleProceedToSpecificPhase}
-              onFinishGame={() => setStage('game-over')}
+              combined={mode==='both'} onFinishGame={mode==='both' && gamePhase==='general' ? undefined : finishManually}
             />
           </div>
         )}
@@ -865,7 +911,7 @@ export default function App() {
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-indigo-400 font-bold">•</span>
-                  <span><strong>فرصة التعويض والحسم:</strong> الأسئلة مخصصة في مجالات تخصصكم لحصد أعلى النقاط وحسم الفوز النهائي!</span>
+                  <span>{mode === 'both' ? 'بعد الفئات الخاصة تختارون ٦ فئات لتحدّي العشرة وتكملون بنفس النقاط.' : 'الأسئلة مخصصة في مجالات تخصصكم لحصد أعلى النقاط وحسم الفوز النهائي!'}</span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-indigo-400 font-bold">•</span>

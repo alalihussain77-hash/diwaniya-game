@@ -75,12 +75,12 @@ type View = {
 type Session = {room:string; key:string; invite:string};
 const hash = new URLSearchParams(location.hash.slice(1));
 const judge = hash.has('room');
-const slot = judge ? 'referee-'+hash.get('room') : 'arena-session-v2';
+const defaultSlot = judge ? 'referee-'+hash.get('room') : 'arena-session-v2';
 const preview = hash.get('pass') || new URLSearchParams(location.search).get('_vercel_share');
 function newSession(): Session {
   return {room:hash.get('room') || crypto.randomUUID(), key:crypto.randomUUID(), invite:hash.get('invite') || ''};
 }
-function getSession(): Session {
+function getSession(slot:string): Session {
   const saved = localStorage.getItem(slot);
   return saved ? JSON.parse(saved) : newSession();
 }
@@ -170,8 +170,15 @@ function MatchResult({view, reset}: {view: View; reset: () => void}) {
   </section>;
 }
 
-export default function Referee(){
-  const [session,setSession] = useState(getSession);
+type MatchProps = {
+  match?: {id:string; names:string[]; scores:number[]; combined:boolean};
+  onBack?:()=>void;
+  onNewGame?:()=>void;
+  onComplete?:(scores:number[])=>void;
+};
+export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps = {}){
+  const slot = match ? 'ten:host:'+match.id : defaultSlot;
+  const [session,setSession] = useState(()=>getSession(slot));
   const [view,setView] = useState<View>();
   const [pending,setPending] = useState<Reveal[]>([]);
   const [info,setInfo] = useState<number|null>(null);
@@ -184,7 +191,7 @@ export default function Referee(){
   const finishReveal = useCallback((id:number)=>{
     setPending(queue=>queue[0]?.id===id ? queue.slice(1) : queue);
   },[]);
-  const [names,setNames] = useState(['الفريق الأول','الفريق الثاني']);
+  const [names,setNames] = useState(match?.names ?? ['الفريق الأول','الفريق الثاني']);
   const [selected,setSelected] = useState<number[]>([]);
   const picking = !judge && !session.invite;
   const [now,setNow] = useState(Date.now);
@@ -214,8 +221,10 @@ export default function Referee(){
   const url = judgeUrl(session);
   const waiting = view?.phase === 'waiting';
   useEffect(()=>{
+    const previousTitle=document.title;
     document.title = judge ? 'ديوانه | الحكم' : 'ديوانه | تحدّي العشرة';
     if (waiting && !judge) QRCode.toDataURL(url,{width:560,margin:3,errorCorrectionLevel:'M'}).then(setQr);
+    return ()=>{document.title=previousTitle};
   },[url,waiting]);
 
   async function request(action:string, extra:object={}) {
@@ -275,7 +284,7 @@ export default function Referee(){
     locked.current=true;
     setBusy(true);
     try {
-      const {invite}=await request('create',{categories:selected,ids:selected.map(draw),history:selected.map(previousMask),names:names.map(n=>n.trim())});
+      const {invite}=await request('create',{openingScores:match?.scores,categories:selected,ids:selected.map(draw),history:selected.map(previousMask),names:names.map(n=>n.trim())});
       const created={...session,invite};
       localStorage.setItem(slot,JSON.stringify(created));
       setNotice('');
@@ -323,6 +332,9 @@ export default function Referee(){
   }
   const started=inPlay;
   const result=view?.phase==='finished';
+  useEffect(()=>{
+    if(view?.phase==='finished') onComplete?.(view.scores);
+  },[view,onComplete]);
   const cards = view?.cards.map((card,index)=>pending.some(item=>
     item.round===view.round && item.slot===index
   ) ? {answer:null,team:null} : card) || [];
@@ -361,12 +373,16 @@ export default function Referee(){
           <div><strong>مثال على السؤال</strong><p>{categories[info].example}</p></div>
         </section>}
       </dialog>
-      <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
+      {match ? <div className="ref-teams">
+        {names.map((n,i)=><strong key={i}><bdi>{n}</bdi>{match.combined && ' · '+match.scores[i]+' نقطة'}</strong>)}
+      </div> : <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
         <input value={n} disabled={busy} maxLength={22} onFocus={e=>e.target.select()}
-          onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
+          onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>}
       {names[0].trim()===names[1].trim() && <p>اختاروا اسم مختلف لكل فريق</p>}
       <button className="gold" disabled={busy||selected.length !== categoriesPerGame||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={createRoom}>
         <QrCode size={19}/>{busy?'جاري التجهيز…':'عرض باركود الحكم'}</button>
+      {match?.combined && <p>نقاط الأسئلة والأجوبة محسوبة معاكم في النتيجة النهائية</p>}
+      {onBack && <button className="ref-back" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
       {notice && <p role="alert">{notice}</p>}
     </section>}
     {!picking && notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
@@ -385,7 +401,7 @@ export default function Referee(){
         <Check size={42}/><h1>تم اختيار الحكم</h1>
         <button className="gold" disabled={busy} onClick={()=>act('start')}>ابدأ اللعبة<ArrowLeft size={18}/></button>
       </section>)}
-    {view && result && <MatchResult view={view} reset={reset} />}
+    {view && result && <MatchResult view={view} reset={()=>{reset();onNewGame?.()}} />}
     {view && started && <>
       <section className="ref-teams">{view.names.map((n,i)=>
         <button key={i} className={'score side'+i}

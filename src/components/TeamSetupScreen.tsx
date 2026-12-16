@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Team, GameSettings } from '../types';
-import { Shield, Flame, Crown, Swords, Bomb, Bird, Rocket, Skull, Zap, Target, Ghost, Trophy, Users, ArrowLeft, AlertCircle, Edit3, X, Check } from 'lucide-react';
+import { Shield, Flame, Crown, Swords, Bomb, Bird, Rocket, Skull, Zap, Target, Ghost, Trophy, ArrowLeft, AlertCircle, Edit3, X, Check } from 'lucide-react';
 import { sound } from '../utils/sound';
 
 interface TeamSetupScreenProps {
@@ -40,15 +40,12 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activePickerTeam, setActivePickerTeam] = useState<'team1' | 'team2' | null>(null);
 
-  const isFormValid = team1.name.trim() !== '' && team2.name.trim() !== '';
-
   const handleProceed = () => {
-    if (!team1.name.trim()) {
-      onUpdateTeam1({ name: 'الفريق الأول' });
-    }
-    if (!team2.name.trim()) {
-      onUpdateTeam2({ name: 'الفريق الثاني' });
-    }
+    const first = team1.name.trim(), second = team2.name.trim();
+    if (!first || !second) return setErrorMessage('اكتبوا اسم كل فريق');
+    if (first === second) return setErrorMessage('اختاروا اسم مختلف لكل فريق');
+    onUpdateTeam1({name:first});
+    onUpdateTeam2({name:second});
     setErrorMessage(null);
     sound.playClick();
     onStartDrafting();
@@ -89,28 +86,6 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
         </div>
       )}
 
-      {/* Rules & Flow Overview */}
-      <div className="p-5 rounded-3xl bg-slate-900/90 border border-amber-500/20 shadow-xl space-y-4">
-        <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-          <Users className="w-4 h-4 text-amber-400" />
-          مراحل التحدي بـ ديوانية:
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <span className="inline-block font-extrabold text-amber-400 text-sm">1. الفئات العامة</span>
-            <p className="text-slate-300 leading-relaxed">كل فريق ينقي فئتين عامتين (علوم، تاريخ، رياضة...)</p>
-          </div>
-          <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <span className="inline-block font-extrabold text-amber-400 text-sm">2. الفئات الخاصة</span>
-            <p className="text-slate-300 leading-relaxed">كل فريق ينقي فئتين خاصة (Breaking Bad، كرة قدم، أنمي...)</p>
-          </div>
-          <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <span className="inline-block font-extrabold text-amber-400 text-sm">3. اللوحة الحية (800 - 4000 نقطة)</span>
-            <p className="text-slate-300 leading-relaxed">تنافسوا بـ 8 أعمدة تفاعلية مع العداد الزمني واجمعوا أعلى النقاط!</p>
-          </div>
-        </div>
-      </div>
-
       {/* Team Input Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* TEAM 1 CARD */}
@@ -142,7 +117,7 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-300">اسم الفريق الأول <span className="text-red-400">*</span></label>
             <input
-              type="text"
+              type="text" maxLength={22}
               value={team1.name || ''}
               onChange={(e) => {
                 onUpdateTeam1({ name: e.target.value });
@@ -183,7 +158,7 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-300">اسم الفريق الثاني <span className="text-blue-400">*</span></label>
             <input
-              type="text"
+              type="text" maxLength={22}
               value={team2.name || ''}
               onChange={(e) => {
                 onUpdateTeam2({ name: e.target.value });
@@ -267,7 +242,7 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
           onClick={handleProceed}
           className="inline-flex items-center gap-3 px-8 py-4 rounded-3xl font-black text-lg shadow-2xl transition-all bg-gradient-to-l from-amber-400 via-amber-500 to-yellow-600 text-slate-950 shadow-amber-500/30 hover:scale-105 active:scale-95 cursor-pointer"
         >
-          <span>امش لاختيار الفئات العامة</span>
+          <span>التالي</span>
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </button>
       </div>

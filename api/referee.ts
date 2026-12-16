@@ -175,10 +175,13 @@ export default async function handler(req: IncomingMessage & {body: any}, res: S
           ids.some(n => !Number.isInteger(n) || n < 0 || n >= count))) return send(400,{});
       if (history !== undefined && (!Array.isArray(history) || history.length !== categories.length ||
           history.some(n=>!Number.isSafeInteger(n) || n<0 || n>=2 ** count))) return send(400,{});
+      const opening = req.body.openingScores ?? [0,0];
+      if (!Array.isArray(opening) || opening.length !== 2 ||
+          !opening.every(n=>Number.isSafeInteger(n) && n>=0 && n<=10000000)) return send(400,{});
       const masks = categories.map((_:number,i:number)=>Number(BigInt(history?.[i] ?? 0) | (1n << BigInt(ids?.[i] ?? 0))));
       const initial: Room = {
         host:key, invite:randomUUID(), expires:Date.now()+4*3600000,
-        phase:'waiting', bank:2, names, categories, ids, masks, round:0, version:0, deadlines:[0,0], picks:[]
+        phase:'waiting', carriedScores:[opening[0],opening[1]], bank:2, names, categories, ids, masks, round:0, version:0, deadlines:[0,0], picks:[]
       };
       await put(path,encodeRoom(initial),options);
       return send(200,{invite:initial.invite});

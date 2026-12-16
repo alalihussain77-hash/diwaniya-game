@@ -50,6 +50,8 @@ export interface Team {
 
 export type GameStage = 
   | 'team-setup'
+  | 'mode'
+  | 'ten'
   | 'draft-general'
   | 'draft-specific'
   | 'draft-summary'

@@ -57,6 +57,7 @@ interface GameBoardProps {
   onSelectQuestion: (category: Category, question: Question) => void;
   onSwitchPhase: (phase: 'general' | 'specific') => void;
   onProceedToSpecificPhase: () => void;
+  combined?: boolean;
   onFinishGame?: () => void;
 }
 
@@ -109,6 +110,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   onSelectQuestion,
   onSwitchPhase,
   onProceedToSpecificPhase,
+  combined,
   onFinishGame,
 }) => {
   const activeTeam = activeTurnTeamId === 'team1' ? team1 : team2;
@@ -254,7 +256,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
 
         <div className="flex items-center gap-3 justify-between sm:justify-end">
-          {gamePhase === 'general' && (
+          {gamePhase === 'general' && !combined && (
             <button
               onClick={() => {
                 sound.playClick();
@@ -440,7 +442,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/20 flex items-center gap-2.5 transition transform hover:scale-105 active:scale-95 cursor-pointer border border-amber-300/50"
           >
             <Trophy className="w-5 h-5 text-slate-950 stroke-[2.5]" />
-            <span>إنهاء اللعبة وإعلان النتائج الرسمية 🏁</span>
+            <span>{combined ? 'إنهاء الأسئلة والانتقال لتحدّي العشرة' : 'إنهاء اللعبة وإعلان النتائج الرسمية 🏁'}</span>
           </button>
         </div>
       )}
