@@ -162,3 +162,68 @@ html[data-theme=light] .arena .reveal-panel:not(.penalty){background:linear-grad
  .dw-navbar>div>div:first-child{padding:0}
  .dw-navbar>div>div:nth-child(2){flex-wrap:wrap;justify-content:center}
 }
+
+/* Light category pickers: white canvas, mint groups and mango selection markers. */
+html[data-theme=light] :is(.dw-catalog,.arena:has(.ref-picker),main:has(.dw-catalog.drafting)){
+ --dw:#007e79;--deep:#006f69;--ink:#142e40;--line:#c4dedf;
+ --pool:#d5f4f0;--mango:#ffbf36;--pressed:#005550;
+ color:var(--ink);background:#fff;
+}
+html[data-theme=light] .dw-catalog{
+ & .dw-group {background:var(--pool);border-radius:26px}
+ & .dw-group h3,& .dw-choice b{box-shadow:0 4px var(--pressed)}
+ & .dw-choice b{min-width:55%}
+ & .dw-tile{border-radius:18px 44px 18px 18px;box-shadow:0 3px #21314013}
+ & .dw-choice:before{background:#9de3da}
+ & .dw-tile[data-owner]{outline:3px solid var(--mango)}
+ & .dw-tile[data-owner] .dw-choice:before{background:#ffe5a0}
+ & .dw-tile[data-owner] .dw-choice b{background:var(--mango);color:#392700;box-shadow:0 4px #c68b10}
+ & .dw-tile[data-owner=shared] .dw-chosen{background:var(--mango);color:#392700}
+ & .dw-search button:enabled{background:var(--dw);color:white}
+ & .dw-tile .category-cover{filter:drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 2px white) drop-shadow(0 3px 3px #18273425)}
+ & .dw-tile small{color:#475965}
+ & .dw-like[aria-pressed=false]{color:#56626e}
+ & .dw-next i[data-active=true]{background:var(--mango)}
+ & .dw-next i[data-active=false]{background:#dbe4ea}
+ & .dw-next button:disabled{background:#e8edf1;color:#4a5768}
+}
+html[data-theme=light] .arena .ref-picker{
+ width:min(100%,1150px);gap:clamp(10px,2vh,17px);
+ & h1{color:var(--dw);font-size:clamp(22px,3vw,34px)}
+ & .ref-options{background:var(--pool);border-radius:26px;padding:clamp(9px,1.7vw,22px);gap:clamp(7px,1.1vw,14px)}
+ & .category-select{background:white;color:var(--ink);border:0;box-shadow:0 3px #25304219;min-height:clamp(86px,12dvh,108px);padding:7px 4px;border-radius:17px;font-size:clamp(13px,1.5vw,17px);line-height:1.35;gap:5px;flex-direction:column}
+ & .category-select>svg{width:clamp(29px,3.5vw,39px);height:clamp(29px,3.5vw,39px);background:var(--pool);border-radius:12px;color:var(--dw);padding:6px}
+ & .ref-options button.category-help{border:none;background:transparent}
+ & .category-help svg{color:#637384;width:17px}
+ & .category-select[aria-pressed=true]{background:var(--dw);color:white;box-shadow:0 4px var(--pressed)}
+ & .category-select[aria-pressed=true] svg,& .category-select[aria-pressed=true]+button svg{background:transparent;color:white}
+ & .category-select b{background:var(--mango);color:#392700}
+ & .gold{width:min(100%,320px);justify-self:center}
+ & .gold:disabled{opacity:1;background:#e8edf1;color:#4a5768;border:0}
+}
+@media(min-width:1100px){
+ html[data-theme=light] .dw-catalog.drafting{max-width:1190px}
+ html[data-theme=light] .drafting .dw-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+ html[data-theme=light] .drafting .dw-choice{height:206px}
+ html[data-theme=light] .drafting .dw-choice b{font-size:16px;white-space:normal;width:max-content}
+ html[data-theme=light] .drafting .dw-group{padding:29px 18px 18px;margin-top:42px}
+ html[data-theme=light] .drafting .dw-group h3{font-size:20px;min-width:145px}
+}
+@media(max-width:950px){
+ html[data-theme=light] .arena .ref-picker .ref-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ html[data-theme=light] .arena .ref-picker .ref-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-theme=light] .arena .ref-picker .category-help{width:28px;height:30px}
+}
+@media(max-width:365px){
+ html[data-theme=light] .arena .ref-picker .ref-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1100px){
+ html[data-theme=light] .dw-catalog.drafting{display:flex;flex-direction:column}
+ html[data-theme=light] .drafting .dw-group{order:3;width:100%}
+ html[data-theme=light] .drafting .dw-group:first-of-type{order:1}
+ html[data-theme=light] .drafting .dw-group:nth-of-type(2){margin-top:18px}
+ html[data-theme=light] .drafting .dw-next{order:2;position:sticky;top:78px;bottom:auto;right:auto;transform:none;width:max-content;margin:28px auto}
+ html[data-theme=light] .drafting:has(.dw-owners) .dw-next{top:140px}
+}
