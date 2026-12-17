@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Category, Question, Team } from '../types';
 import { getFreshQuestionsForCategory } from '../utils/questionBank';
-import { ArrowLeft, Check, Layers, Lock, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, Layers, Lock, Star } from 'lucide-react';
 import { CategoryCover } from './CategoryCover';
 import { sound } from '../utils/sound';
 
@@ -12,10 +12,7 @@ interface GameBoardProps {
   team2: Team;
   activeTurnTeamId: 'team1' | 'team2';
   onSelectQuestion: (category: Category, question: Question) => void;
-  onSwitchPhase: (phase: 'general' | 'specific') => void;
   onProceedToSpecificPhase: () => void;
-  combined?: boolean;
-  onFinishGame?: () => void;
 }
 
 export const GameBoard: React.FC<GameBoardProps> = ({
@@ -25,10 +22,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   team2,
   activeTurnTeamId,
   onSelectQuestion,
-  onSwitchPhase,
   onProceedToSpecificPhase,
-  combined,
-  onFinishGame,
 }) => {
   const activeTeam = activeTurnTeamId === 'team1' ? team1 : team2;
 
@@ -172,25 +166,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-3 justify-between sm:justify-end">
-          {gamePhase === 'general' && !combined && (
-            <button
-              onClick={() => {
-                sound.playClick();
-                onSwitchPhase('specific');
-              }}
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-sm hover:scale-105 active:scale-95"
-            >
-              <span>تخطي الشوط الأول ⏩</span>
-            </button>
-          )}
-
+        {gamePhase === 'specific' && (
           <div className="text-xs font-bold text-slate-400">
-            {gamePhase === 'general'
-              ? 'جميع الفرق تشارك في هذه الفئات'
-              : `🎯 دور (${activeTeam.name}): يمكنه اختيار فئاته الخاصة فقط`}
+            🎯 دور ({activeTeam.name}): يمكنه اختيار فئاته الخاصة فقط
           </div>
-        </div>
+        )}
       </div>
 
       {/* 4-Column Grid for Current Phase (2x2 on Mobile, 4x1 on Tablet & Desktop) */}
@@ -312,22 +292,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           );
         })}
       </div>
-
-      {/* Bottom Finish Game Control Bar */}
-      {onFinishGame && (
-        <div className="pt-6 flex justify-center">
-          <button
-            onClick={() => {
-              sound.playClick();
-              onFinishGame();
-            }}
-            className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/20 flex items-center gap-2.5 transition transform hover:scale-105 active:scale-95 cursor-pointer border border-amber-300/50"
-          >
-            <Trophy className="w-5 h-5 text-slate-950 stroke-[2.5]" />
-            <span>{combined ? 'إنهاء الأسئلة والانتقال لتحدّي العشرة' : 'إنهاء اللعبة وإعلان النتائج الرسمية 🏁'}</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 };

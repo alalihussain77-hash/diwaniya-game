@@ -778,9 +778,7 @@ export default function App() {
                 markQuestionAsUsed(q.id, user?.uid);
                 setActiveQuestion({ category: cat, question: q });
               }}
-              onSwitchPhase={(phase) => setGamePhase(phase)}
               onProceedToSpecificPhase={handleProceedToSpecificPhase}
-              combined={mode==='both'} onFinishGame={mode==='both' && gamePhase==='general' ? undefined : finishManually}
             />
           </div>
         )}
