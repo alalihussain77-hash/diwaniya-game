@@ -1,3 +1,4 @@
+import {ThemeSwitch} from './Theme';
 import {categoriesPerGame, draw, remember, previousMask} from '../lib/questionCycle.js';
 import { turnClock } from '../lib/turnClock.js';
 import {useCallback, useLayoutEffect, useEffect, useRef, useState} from 'react';
@@ -341,7 +342,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const total=cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
-    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
+    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانه <ThemeSwitch/></b><span>تحدّي العشرة</span>
       {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}
       {picking && onBack && <button type="button" className="justify-self-end text-xs sm:text-sm px-2! py-2! leading-tight" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
     </header>

@@ -1,3 +1,4 @@
+import {ThemeSwitch} from '../Theme';
 import React from 'react';
 import { GameStage, GameSettings, Team } from '../types';
 import { Volume2, VolumeX, HelpCircle, Trophy, ArrowRight, LogOut, User, Gamepad2 } from 'lucide-react';
@@ -75,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const team2Total = (team2?.selectedGeneralCategories || []).length + (team2?.selectedSpecificCategories || []).length;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0B132B]/95 backdrop-blur-md border-b border-amber-500/20 text-white shadow-xl shadow-slate-950/40 px-2 sm:px-6 py-2.5 sm:py-3.5 font-['Cairo',sans-serif] w-full max-w-full overflow-hidden">
+    <header className="dw-navbar sticky top-0 z-40 bg-[#0B132B]/95 backdrop-blur-md border-b border-amber-500/20 text-white shadow-xl shadow-slate-950/40 px-2 sm:px-6 py-2.5 sm:py-3.5 font-['Cairo',sans-serif] w-full max-w-full overflow-hidden">
       {/* Top Bar with Brand & Global Controls */}
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-3">
         {/* Brand Header */}
@@ -86,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div>
             <h1 className="text-base sm:text-2xl font-black tracking-wider sm:tracking-widest leading-none">
               <span className="animate-logo-shine inline-block">
-                ديوانية
+                ديوانه
               </span>
             </h1>
           </div>
@@ -145,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Safe Back Button (Only in drafting stages) */}
-          {(stage === 'draft-general' || stage === 'draft-specific') && onBackStep && (
+          {(stage === 'team-setup' || stage === 'draft-general' || stage === 'draft-specific') && onBackStep && (
             <button
               onClick={() => {
                 sound.playClick();
@@ -171,6 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <HelpCircle className="w-4 h-4 text-amber-400" />
           </button>
 
+          <ThemeSwitch/>
           {/* Sound Toggle */}
           <button
             onClick={toggleSound}

@@ -1,3 +1,5 @@
+import {Catalog} from './Diwana';
+import {useDark} from '../Theme';
 import React from 'react';
 import { Category, Team } from '../types';
 import { ArrowLeft, Layers, CheckCircle2, Dices } from 'lucide-react';
@@ -56,6 +58,11 @@ export const GeneralCategoryDraft: React.FC<GeneralCategoryDraftProps> = ({
     onProceedToSpecific();
   };
 
+  const dark=useDark();
+  if(!dark) return <>
+    <h2 className="dw-title">اختاروا ٤ فئات عامة</h2>
+    <Catalog teams={[team1,team2]} pick={handleCategoryClick} categories={generalCategories} random={handleAutoSelect} next={handleProceed}/>
+  </>;
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-6 animate-fadeIn font-['Cairo',sans-serif] text-white">
       {/* Draft Header Banner */}

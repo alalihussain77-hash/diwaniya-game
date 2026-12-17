@@ -1,3 +1,5 @@
+import {Catalog} from './Diwana';
+import {useDark} from '../Theme';
 import React, { useState } from 'react';
 import { Category, Team } from '../types';
 import { Sparkles, ArrowLeft, Dices } from 'lucide-react';
@@ -99,6 +101,11 @@ export const SpecificCategoryDraft: React.FC<SpecificCategoryDraftProps> = ({
 
   const totalSelectedCategories = totalSpecificSelected;
 
+  const dark=useDark();
+  if(!dark) return <>
+    <h2 className="dw-title">اختاروا فئتين خاصتين لكل فريق</h2>
+    <Catalog teams={[team1,team2]} pick={handleCategoryClick} categories={specificCategories} random={handleAutoSelectSpecific} next={handleStartGameClick} active={activeTeamId} change={setActiveTeamId}/>
+  </>;
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-6 animate-fadeIn font-['Cairo',sans-serif] text-white">
       {/* Clean Header Banner */}

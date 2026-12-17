@@ -72,7 +72,7 @@ export const TeamSetupScreen: React.FC<TeamSetupScreenProps> = ({
           </div>
           <h2 className="text-4xl sm:text-6xl font-black tracking-widest my-1">
             <span className="animate-logo-shine inline-block">
-              ديوانية
+              ديوانه
             </span>
           </h2>
         </div>

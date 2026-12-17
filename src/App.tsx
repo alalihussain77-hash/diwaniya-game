@@ -1,3 +1,4 @@
+import { Home, rememberMatch } from './components/Diwana';
 import { ModeChoice, type Mode } from './components/ModeChoice';
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
@@ -49,6 +50,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
+  const [home,setHome] = useState(true);
   const [stage, setStage] = useState<GameStage>('team-setup');
   const [mode,setMode] = useState<Mode>('quiz');
   const [matchId,setMatchId] = useState(()=>crypto.randomUUID());
@@ -109,6 +111,7 @@ export default function App() {
       if (!saved || (saved.uid && saved.uid!==uid) || !saved.team1 || !saved.team2) return false;
       if (saved.stage==='playing' && Array.isArray(saved.categories)) setCategories(saved.categories);
       else if (saved.stage!=='ten' || !saved.matchId) return false;
+      setHome(false);
       setStage(saved.stage);
       setMode(saved.mode || 'quiz');
       if(saved.matchId) setMatchId(saved.matchId);
@@ -241,6 +244,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     try {
+      setHome(true);
       handleResetGame();
       const wasLocalGuest = isLocalGuestUser(user as any);
       localStorage.removeItem('diwaniya_active_game_session');
@@ -609,6 +613,7 @@ export default function App() {
   };
 
   const handleReplaySameCategories = () => {
+    setMatchId(crypto.randomUUID());
     if (gamesBalance <= 0) {
       sound.playWrong();
       setShowBuyCreditsModal(true);
@@ -649,12 +654,15 @@ export default function App() {
       deductOneGameBalance();
 
       // Save game session and stats to Firestore
+      if(user) rememberMatch(user.uid,{id:matchId,names:[team1.name,team2.name],scores:[team1.score,team2.score],date:Date.now(),mode});
       saveGameToFirestore();
     }
   }, [stage, hasSavedGameResults, user]);
 
   function finishCombined(scores:number[]){
-    if (mode!=='both' || !user || hasSavedGameResults) return;
+    if (!user || hasSavedGameResults) return;
+    rememberMatch(user.uid,{id:matchId,names:[team1.name,team2.name],scores,date:Date.now(),mode});
+    if(mode!=='both') return;
     const key='ten:completed:'+matchId;
     if(localStorage.getItem(key)) return;
     localStorage.setItem(key,'1');
@@ -668,6 +676,12 @@ export default function App() {
     (c) => c && (c.selectedByTeamId === 'team1' || c.selectedByTeamId === 'team2')
   );
 
+  if(home && stage==='team-setup'){
+    return <Home categories={categories} uid={user?.uid} account={user?.displayName||user?.email||undefined}
+      balance={gamesBalance} sound={settings.soundEnabled} signOut={handleSignOut}
+      toggle={()=>{sound.enabled=!settings.soundEnabled;handleUpdateSettings({soundEnabled:sound.enabled});sound.playClick()}}
+      start={()=>{setHome(false);window.scrollTo(0,0)}}/>;
+  }
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#0B132B] flex items-center justify-center text-amber-400 font-['Cairo',sans-serif]">
@@ -689,6 +703,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#0B132B] text-slate-100 flex flex-col font-['Cairo',sans-serif] selection:bg-amber-500 selection:text-slate-950">
       {/* Auth Gate Screen */}
+      {!user && <button className="dw-authback" onClick={()=>setHome(true)}>رجوع للرئيسية</button>}
       {!user && <AuthScreen onSuccess={(localUser) => { if (localUser) setUser(localUser); }} />}
 
       {/* Top Header Navigation */}
@@ -704,7 +719,7 @@ export default function App() {
         onUpdateSettings={handleUpdateSettings}
         onResetGame={handleResetGame}
         onOpenRules={() => setShowRules(true)}
-        onBackStep={handleBackStep}
+        onBackStep={()=>stage==='team-setup'?setHome(true):handleBackStep()}
         onEditSelections={handleEditSelections}
         combined={mode==='both'} onFinishGame={mode==='both' && gamePhase==='general' ? undefined : finishManually}
       />
