@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Category, Question, Team } from '../types';
-import { getCategoryRemainingCount, getCategoryTotalCount, getFreshQuestionsForCategory } from '../utils/questionBank';
+import { getFreshQuestionsForCategory } from '../utils/questionBank';
 import { ArrowLeft, Check, Layers, Lock, Star, Trophy } from 'lucide-react';
 import { CategoryCover } from './CategoryCover';
 import { sound } from '../utils/sound';
@@ -264,24 +264,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   </span>
                 </div>
 
-                <div className="space-y-0.5 w-full p-2 sm:px-3 sm:py-2.5">
-                  <h3 className="font-extrabold text-xs sm:text-sm text-white line-clamp-1 leading-tight">{cat.name}</h3>
-                  {cat.description && (
-                    <p className="text-[9px] sm:text-[10px] text-slate-300/80 font-medium line-clamp-1 leading-snug">
-                      {cat.description}
-                    </p>
-                  )}
-                  {(() => {
-                    const rem = getCategoryRemainingCount(cat.id, cat.name);
-                    const total = getCategoryTotalCount(cat.id, cat.name);
-                    return (
-                      <div className="mt-1 text-[9px] sm:text-[10px] font-black text-amber-300/90 bg-slate-950/80 px-1.5 sm:px-2 py-0.5 rounded-lg border border-amber-500/30 inline-flex items-center justify-center gap-1 shadow-sm w-full">
-                        <span className="text-slate-400 font-extrabold hidden sm:inline">المتبقي:</span>
-                        <span className="font-mono font-black text-amber-300 text-[10px] sm:text-[11px]">{rem}/{total}</span>
-                      </div>
-                    );
-                  })()}
-                </div>
+                <h3 className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent pt-4 pb-1.5 px-2 text-xs sm:text-sm sm:pb-2 font-extrabold text-white leading-tight">
+                  {cat.name}
+                </h3>
               </div>
 
               {/* Question Point Cards */}
