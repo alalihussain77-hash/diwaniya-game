@@ -342,7 +342,9 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
     <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
-      {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}</header>
+      {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}
+      {picking && onBack && <button type="button" className="justify-self-end text-xs sm:text-sm px-2! py-2! leading-tight" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
+    </header>
     {!judge && view && started && pending.length>0 && <ScoreReveal
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
@@ -379,7 +381,6 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
       <button className="gold" disabled={busy||selected.length !== categoriesPerGame||!names.every(n=>n.trim())||names[0].trim()===names[1].trim()} onClick={createRoom}>
         <QrCode size={19}/>{busy?'جاري التجهيز…':'عرض باركود الحكم'}</button>
       {match?.combined && <p>نقاط الأسئلة والأجوبة محسوبة معاكم في النتيجة النهائية</p>}
-      {onBack && <button className="ref-back" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
       {notice && <p role="alert">{notice}</p>}
     </section>}
     {!picking && notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
