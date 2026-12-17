@@ -347,7 +347,6 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
       <h1>اختاروا {categoriesPerGame.toLocaleString("ar-KW-u-nu-arab")} فئات</h1>
-      <p><strong className="category-count" role="status">اخترتوا {selected.length.toLocaleString("ar-KW-u-nu-arab")} من {categoriesPerGame.toLocaleString("ar-KW-u-nu-arab")}</strong> • {selected.length === categoriesPerGame ? 'للتبديل اضغطوا على فئة مختارة أول' : 'تلعبون سؤال من كل فئة بالترتيب'}</p>
       <div className="ref-options">{categories.map(({name,icon:Icon},id)=>{
         const position=selected.indexOf(id);
         return <div className="category-tile" key={id}>
@@ -373,9 +372,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
           <div><strong>مثال على السؤال</strong><p>{categories[info].example}</p></div>
         </section>}
       </dialog>
-      {match ? <div className="ref-teams">
-        {names.map((n,i)=><strong key={i}><bdi>{n}</bdi>{match.combined && ' · '+match.scores[i]+' نقطة'}</strong>)}
-      </div> : <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
+      {!match && <div className="ref-teams">{names.map((n,i)=><label key={i}>اسم الفريق {i?'الثاني':'الأول'}
         <input value={n} disabled={busy} maxLength={22} onFocus={e=>e.target.select()}
           onChange={e=>setNames(names.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>}
       {names[0].trim()===names[1].trim() && <p>اختاروا اسم مختلف لكل فريق</p>}
