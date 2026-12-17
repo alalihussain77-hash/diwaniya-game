@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Category, Team } from '../types';
 import { getCategoryRemainingCount, getCategoryTotalCount } from '../utils/questionBank';
 import { AddCategoryQuestionModal } from './AddCategoryQuestionModal';
-import { ViewAllCategoryQuestionsModal } from './ViewAllCategoryQuestionsModal';
 import { CheckCircle2, PlusCircle } from 'lucide-react';
 import { CategoryCover } from './CategoryCover';
 
@@ -23,7 +22,6 @@ export const CategorizedCategoryGrid: React.FC<CategorizedCategoryGridProps> = (
 }) => {
   const [selectedCategoryForManage, setSelectedCategoryForManage] = useState<Category | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
   const [, setRefreshTick] = useState(0);
 
   useEffect(() => {
@@ -158,19 +156,6 @@ export const CategorizedCategoryGrid: React.FC<CategorizedCategoryGridProps> = (
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedCategoryForManage(cat);
-                                  setIsViewAllModalOpen(true);
-                                }}
-                                className="w-full py-1.5 px-2 rounded-xl bg-gradient-to-l from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition shadow-sm hover:scale-[1.02] active:scale-98 cursor-pointer"
-                                title={`عرض وتعديل كافة أسئلة فئة ${cat.name}`}
-                              >
-                                <span>👁️ عرض جميع الأسئلة</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedCategoryForManage(cat);
                                   setIsAddModalOpen(true);
                                 }}
                                 className="w-full py-1 px-2 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 font-extrabold text-[10px] sm:text-[11px] flex items-center justify-center gap-1 transition cursor-pointer"
@@ -213,21 +198,6 @@ export const CategorizedCategoryGrid: React.FC<CategorizedCategoryGridProps> = (
         onClose={() => setIsAddModalOpen(false)}
         onQuestionAdded={() => {
           setRefreshTick((prev) => prev + 1);
-        }}
-        onOpenViewAllModal={() => {
-          setIsAddModalOpen(false);
-          setIsViewAllModalOpen(true);
-        }}
-      />
-
-      {/* Universal View & Edit All Questions Modal for Any Category */}
-      <ViewAllCategoryQuestionsModal
-        isOpen={isViewAllModalOpen}
-        category={selectedCategoryForManage}
-        onClose={() => setIsViewAllModalOpen(false)}
-        onOpenAddModal={() => {
-          setIsViewAllModalOpen(false);
-          setIsAddModalOpen(true);
         }}
       />
     </div>
