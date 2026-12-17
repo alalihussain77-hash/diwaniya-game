@@ -341,8 +341,8 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const total=cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
-    <header><b><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
-      <small>{judge?'لوحة الحكم':started?categories[view.category].name+' · '+(view.round+1)+' من '+view.count:'شاشة الفريقين'}</small></header>
+    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانه</b><span>تحدّي العشرة</span>
+      {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}</header>
     {!judge && view && started && pending.length>0 && <ScoreReveal
       event={pending[0]} currentRound={view.round} name={view.names[pending[0].team]} onDone={finishReveal}/>}
     {picking && <section className="ref-picker">
