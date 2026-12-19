@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div>
             <h1 className="text-base sm:text-2xl font-black tracking-wider sm:tracking-widest leading-none">
               <span className="animate-logo-shine inline-block">
-                ديوانه
+                ديوانيه
               </span>
             </h1>
           </div>

@@ -1,6 +1,6 @@
 import {ThemeSwitch,read,write} from '../Theme';
 import React, {useState,useRef,useEffect} from 'react';
-import {Trophy, Volume2, VolumeX, BookOpen, History, Plus, LayoutGrid, Heart, Sparkles, UserRound, Search, Check, X, Shuffle, ArrowLeft} from 'lucide-react';
+import {Volume2, VolumeX, BookOpen, History, Plus, LayoutGrid, Heart, UserRound, Search, Check, X, Shuffle, ArrowLeft} from 'lucide-react';
 import type {Category,Team} from '../types';
 import {CategoryCover} from './CategoryCover';
 import {getCategoryRemainingCount,getCategoryTotalCount} from '../utils/questionBank';
@@ -28,15 +28,15 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
  const history=uid?read<Result[]>('diwana:matches:'+uid,[]):[];
  return <div className="dw-home">
    <div className="hero">{sky}
-    <header><div className="logo"><Trophy/>ديوانه</div>
+    <header><div className="logo"><img src="/diwaniya-logo.png" alt="ديوانيه" width="108" height="54" /></div>
      <div className="tools"><ThemeSwitch/><button aria-label={sound?'كتم الصوت':'تفعيل الصوت'} onClick={toggle}>{sound?<Volume2/>:<VolumeX/>}</button>
      <button onClick={()=>setPanel(5)}><UserRound/>حسابي</button></div>
     </header>
-    <div className="big"><div className="emblem"><Trophy/><Sparkles/></div><strong>ديوانه</strong><p>جمعتكم أحلى مع ديوانه</p></div>
+    <div className="big"><h1><img src="/diwaniya-logo.png" alt="ديوانيه" width="480" height="240" /></h1><p>جمعتكم أحلى مع ديوانيه</p></div>
    </div>
    <nav className="menu">{items.map(([title,Icon],i)=>
     <button key={title} className={'item item'+i} onClick={()=>i===2?start():setPanel(i)}><Icon/><b>{title}</b></button>)}</nav>
-   <div className="lower"><span/><h2>عن ديوانه</h2><span/></div>
+   <div className="lower"><span/><h2>عن ديوانيه</h2><span/></div>
    <p className="about">فريقين وتحدّي واحد. اختاروا فئاتكم، جاوبوا على الأسئلة، وشوفوا منو يحسمها!</p>
    <dialog ref={dialog} className="dw-dialog" onClose={()=>setPanel(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <section><div className="dw-heading"><h2>{panel===5?'حسابي':items[panel??0]?.[0]}</h2><button aria-label="إغلاق" onClick={()=>dialog.current?.close()}><X/></button></div>
@@ -51,7 +51,7 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
       {history.map(m=><div className="dw-history" key={m.id}><small>{new Date(m.date).toLocaleDateString('ar-KW')} · {m.mode==='both'?'العب الاثنين':m.mode==='ten'?'تحدّي العشرة':'أسئلة وأجوبة'}</small>
         <b>{m.names[0]}　{m.scores[0]} — {m.scores[1]}　{m.names[1]}</b></div>)}</>}
     {(panel===3||panel===4)&&<Catalog categories={categories} favorites={panel===4}/>}
-    {panel===5&&(uid?<div className="dw-guide"><b>{account||'زائر ديوانه'}</b><p>رصيد الألعاب　{balance}</p><button onClick={()=>{dialog.current?.close();signOut()}}>تسجيل الخروج</button></div>:<button className="dw-primary" onClick={start}>تسجيل الدخول</button>)}
+    {panel===5&&(uid?<div className="dw-guide"><b>{account||'زائر ديوانيه'}</b><p>رصيد الألعاب　{balance}</p><button onClick={()=>{dialog.current?.close();signOut()}}>تسجيل الخروج</button></div>:<button className="dw-primary" onClick={start}>تسجيل الدخول</button>)}
     </section></dialog>
  </div>
 }
