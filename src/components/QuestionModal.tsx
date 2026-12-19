@@ -395,7 +395,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-[11px] sm:text-xs font-bold flex items-center gap-2 animate-fadeIn">
               <VolumeX className="w-3.5 h-3.5 text-rose-400 shrink-0" />
               <span>
-                تم تفعيل خاصية <strong>اسكت</strong>! الفريق الخصم (<strong>{opponentTeam.name}</strong>) ممنوع من الكلام نهائياً! 🔇
+                تم تفعيل خاصية <strong>اسكت</strong>! الفريق الخصم (<strong>{opponentTeam.name}</strong>) ممنوع من الكلام نهائيا! 🔇
               </span>
             </div>
           )}
@@ -455,18 +455,18 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                 <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-slate-300 text-[11px] sm:text-xs font-medium shadow-sm">
                   <span>
                     🤫 {isWalaKelmaWrestling
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لمعرفة اسم المصارع والبدء بالتمثيل'
+                      ? 'وجه كاميرا الهاتف نحو الباركود لمعرفة اسم المصارع والبدء بالتمثيل'
                       : isWalaKelmaAnime
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لمعرفة اسم المسلسل أو الشخصية والبدء بالتمثيل'
+                      ? 'وجه كاميرا الهاتف نحو الباركود لمعرفة اسم المسلسل أو الشخصية والبدء بالتمثيل'
                       : isWalaKelmaForeignArt
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لمعرفة اسم العمل أو الشخصية والبدء بالتمثيل'
+                      ? 'وجه كاميرا الهاتف نحو الباركود لمعرفة اسم العمل أو الشخصية والبدء بالتمثيل'
                       : isWalaKelmaMedia
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لمعرفة اسم العمل الفني والبدء بالتمثيل'
+                      ? 'وجه كاميرا الهاتف نحو الباركود لمعرفة اسم العمل الفني والبدء بالتمثيل'
                       : isWalaKelmaProverbs
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لقراءة المثل والبدء بالتمثيل'
+                      ? 'وجه كاميرا الهاتف نحو الباركود لقراءة المثل والبدء بالتمثيل'
                       : isWalaKelmaFootball
-                      ? 'وجّه كاميرا الهاتف نحو الباركود لمعرفة اللاعب أو الحركة الكروية والبدء بالتمثيل'
-                      : 'وجّه كاميرا الهاتف نحو الباركود لقراءة الكلمة والبدء بالتمثيل'}
+                      ? 'وجه كاميرا الهاتف نحو الباركود لمعرفة اللاعب أو الحركة الكروية والبدء بالتمثيل'
+                      : 'وجه كاميرا الهاتف نحو الباركود لقراءة الكلمة والبدء بالتمثيل'}
                   </span>
                 </div>
               </div>
@@ -524,7 +524,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   }`}
                 >
                   <Zap className="w-3.5 h-3.5 shrink-0 text-amber-400 fill-amber-400" />
-                  <span>{isDoubleActive ? 'دبل 🔥' : usedPowerups.includes('double') ? 'مستخْدَم' : 'دبل النقاط'}</span>
+                  <span>{isDoubleActive ? 'دبل 🔥' : usedPowerups.includes('double') ? 'مستخدم' : 'دبل النقاط'}</span>
                 </button>
 
                 {/* Silence */}
@@ -541,7 +541,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   }`}
                 >
                   <VolumeX className="w-3.5 h-3.5 shrink-0 text-rose-400" />
-                  <span>{isSilenceActive ? 'اسكت 🔇' : usedPowerups.includes('silence') ? 'مستخْدَم' : 'اسكت الخصم'}</span>
+                  <span>{isSilenceActive ? 'اسكت 🔇' : usedPowerups.includes('silence') ? 'مستخدم' : 'اسكت الخصم'}</span>
                 </button>
 
                 {/* Steal */}
@@ -558,7 +558,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   }`}
                 >
                   <Repeat className="w-3.5 h-3.5 shrink-0 text-purple-400" />
-                  <span>{isStealActive ? 'الحرامي 🏴‍☠️' : usedPowerups.includes('steal') ? 'مستخْدَم' : 'الحرامي'}</span>
+                  <span>{isStealActive ? 'الحرامي 🏴‍☠️' : usedPowerups.includes('steal') ? 'مستخدم' : 'الحرامي'}</span>
                 </button>
 
                 {/* Phone Call */}
@@ -573,7 +573,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   }`}
                 >
                   <PhoneCall className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-                  <span>{usedPowerups.includes('call') ? 'مستخْدَم' : isCallActive ? 'اتصال مفعل' : 'اتصال (دقيقة)'}</span>
+                  <span>{usedPowerups.includes('call') ? 'مستخدم' : isCallActive ? 'اتصال مفعل' : 'اتصال (دقيقة)'}</span>
                 </button>
               </div>
             </div>

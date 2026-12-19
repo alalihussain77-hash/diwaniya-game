@@ -59,7 +59,7 @@ export const ReportQuestionModal: React.FC<ReportQuestionModalProps> = ({
     } catch (err) {
       console.warn('Firestore report save failed:', err);
       setIsSubmitting(false);
-      setSubmitError('تعذر إرسال البلاغ حالياً. لم يتم حفظه، يرجى المحاولة مرة أخرى.');
+      setSubmitError('تعذر إرسال البلاغ حاليا. لم يتم حفظه، يرجى المحاولة مرة أخرى.');
       sound.playWrong();
       return;
     }
@@ -120,7 +120,7 @@ export const ReportQuestionModal: React.FC<ReportQuestionModalProps> = ({
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h4 className="text-lg font-black text-white">تم إرسال بلاغك بنجاح!</h4>
-            <p className="text-xs text-slate-300">شكراً لك على مساعدتنا في تحسين جودة الأسئلة. 🚩</p>
+            <p className="text-xs text-slate-300">شكرا لك على مساعدتنا في تحسين جودة الأسئلة. 🚩</p>
           </div>
         ) : (
           <form onSubmit={handleSubmitReport} className="space-y-4">

@@ -37,18 +37,18 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
    <nav className="menu">{items.map(([title,Icon],i)=>
     <button key={title} className={'item item'+i} onClick={()=>i===2?start():setPanel(i)}><Icon/><b>{title}</b></button>)}</nav>
    <div className="lower"><span/><h2>عن ديوانيه</h2><span/></div>
-   <p className="about">فريقين وتحدّي واحد. اختاروا فئاتكم، جاوبوا على الأسئلة، وشوفوا منو يحسمها!</p>
+   <p className="about">فريقين وتحدي واحد. اختاروا فئاتكم، جاوبوا على الأسئلة، وشوفوا منو يحسمها!</p>
    <dialog ref={dialog} className="dw-dialog" onClose={()=>setPanel(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <section><div className="dw-heading"><h2>{panel===5?'حسابي':items[panel??0]?.[0]}</h2><button aria-label="إغلاق" onClick={()=>dialog.current?.close()}><X/></button></div>
     {panel===0&&<div className="dw-guide">
-     <p>سمّوا الفريقين واختاروا طريقة اللعب.</p>
-     <p><b>ركّز</b>اختاروا ٤ فئات عامة مشتركة، بعدها كل فريق يختار فئتين خاصتين فيه. اختاروا قيمة السؤال وحددوا منو جاوب صح.</p>
-     <p><b>فكّر</b>اختاروا ٦ فئات. الحكم يمسح الباركود من تلفونه ويسجّل الإجابات. خمّنوا الإجابات العشر وانتبهوا للأفخاخ اللي تخصم نقاط.</p>
-     <p><b>العب الاثنين</b>ابدؤوا بـ«ركّز» بالفئات العامة ثم الخاصة، وبعدها العبوا «فكّر». نقاطكم تستمر لين نهاية المباراة.</p>
+     <p>سموا الفريقين واختاروا طريقة اللعب.</p>
+     <p><b>ركز</b>اختاروا ٤ فئات عامة مشتركة، بعدها كل فريق يختار فئتين خاصتين فيه. اختاروا قيمة السؤال وحددوا منو جاوب صح.</p>
+     <p><b>فكر</b>اختاروا ٦ فئات. الحكم يمسح الباركود من تلفونه ويسجل الإجابات. خمنوا الإجابات العشر وانتبهوا للأفخاخ اللي تخصم نقاط.</p>
+     <p><b>العب الاثنين</b>ابدؤوا بـ«ركز» بالفئات العامة ثم الخاصة، وبعدها العبوا «فكر». نقاطكم تستمر لين نهاية المباراة.</p>
     </div>}
     {panel===1&&<><p>آخر المباريات المكتملة على هالجهاز</p>
       {!history.length&&<p>ما عندك مباريات محفوظة للحين.</p>}
-      {history.map(m=><div className="dw-history" key={m.id}><small>{new Date(m.date).toLocaleDateString('ar-KW')} · {m.mode==='both'?'العب الاثنين':m.mode==='ten'?'فكّر':'ركّز'}</small>
+      {history.map(m=><div className="dw-history" key={m.id}><small>{new Date(m.date).toLocaleDateString('ar-KW')} · {m.mode==='both'?'العب الاثنين':m.mode==='ten'?'فكر':'ركز'}</small>
         <b>{m.names[0]}　{m.scores[0]} — {m.scores[1]}　{m.names[1]}</b></div>)}</>}
     {(panel===3||panel===4)&&<Catalog categories={categories} favorites={panel===4}/>}
     {panel===5&&(uid?<div className="dw-guide"><b>{account||'زائر ديوانيه'}</b><p>رصيد الألعاب　{balance}</p><button onClick={()=>{dialog.current?.close();signOut()}}>تسجيل الخروج</button></div>:<button className="dw-primary" onClick={start}>تسجيل الدخول</button>)}
@@ -99,7 +99,7 @@ export function Catalog({categories,favorites=false,pick,random,next,teams,activ
   {pick&&<footer className="dw-next"><b>اخترتوا {selected.length.toLocaleString('ar-EG')} من ٤</b>
     <div>{[0,1,2,3].map(i=><i key={i} data-active={!!selected[i]}/>)}</div>
     <button className="dw-primary" disabled={selected.length!==4} onClick={next}>
-    {change?'شغّل التحدي والأسئلة (4/4)!':'يلا للفئات الخاصة (4/4)'}<ArrowLeft size={17}/></button>
+    {change?'شغل التحدي والأسئلة (4/4)!':'يلا للفئات الخاصة (4/4)'}<ArrowLeft size={17}/></button>
   </footer>}
  </div>
 }

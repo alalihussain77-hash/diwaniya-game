@@ -64,7 +64,7 @@ export const AddCategoryQuestionModal: React.FC<AddCategoryQuestionModalProps> =
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      setErrorMsg('حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 10 ميغابايت');
+      setErrorMsg('حجم الصورة كبير جدا، يرجى اختيار صورة أقل من 10 ميغابايت');
       return;
     }
 
@@ -150,7 +150,7 @@ export const AddCategoryQuestionModal: React.FC<AddCategoryQuestionModalProps> =
                 إضافة سؤال جديد - {category.name}
               </h3>
               <p className="text-[11px] text-slate-400">
-                أضف سؤالاً مخصصاً يظهر في تحديات هذه الفئة
+                أضف سؤالا مخصصا يظهر في تحديات هذه الفئة
               </p>
             </div>
           </div>

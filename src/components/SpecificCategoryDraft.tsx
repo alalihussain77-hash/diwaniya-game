@@ -125,7 +125,7 @@ export const SpecificCategoryDraft: React.FC<SpecificCategoryDraftProps> = ({
             <button
               onClick={handleAutoSelectSpecific}
               className="col-span-2 sm:col-span-1 px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 font-extrabold text-xs flex items-center justify-center gap-2 transition hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              title="اختر عشوائياً بدلاً عنك"
+              title="اختر عشوائيا بدلا عنك"
             >
               <Dices className="w-4 h-4 text-amber-400 animate-spin-slow" />
               <span>اختيار عشوائي 🎲</span>
@@ -232,7 +232,7 @@ export const SpecificCategoryDraft: React.FC<SpecificCategoryDraftProps> = ({
           }`}
         >
           <Sparkles className={`w-5 h-5 ${isDraftComplete ? 'text-amber-950' : 'text-slate-600'}`} />
-          <span>{isDraftComplete ? 'شغّل التحدي والأسئلة (4/4)!' : `اختر فئتين لكل فريق للبدء (${totalSpecificSelected}/4)`}</span>
+          <span>{isDraftComplete ? 'شغل التحدي والأسئلة (4/4)!' : `اختر فئتين لكل فريق للبدء (${totalSpecificSelected}/4)`}</span>
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </button>
       </div>

@@ -194,11 +194,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onFinishGame();
               }}
               className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-extrabold text-xs border border-amber-500/40 transition flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-md"
-              title={combined ? "الانتقال للعبة «فكّر»" : "إنهاء اللعبة وإعلان النتائج الرسمية"}
+              title={combined ? "الانتقال للعبة «فكر»" : "إنهاء اللعبة وإعلان النتائج الرسمية"}
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400 stroke-[2.5]" />
-              <span className="hidden sm:inline">{combined ? 'الانتقال للعبة «فكّر»' : 'إنهاء اللعبة والنتائج'}</span>
-              <span className="sm:hidden">{combined ? 'فكّر' : 'النتائج'}</span>
+              <span className="hidden sm:inline">{combined ? 'الانتقال للعبة «فكر»' : 'إنهاء اللعبة والنتائج'}</span>
+              <span className="sm:hidden">{combined ? 'فكر' : 'النتائج'}</span>
             </button>
           )}
         </div>

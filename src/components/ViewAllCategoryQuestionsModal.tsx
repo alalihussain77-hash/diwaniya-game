@@ -157,7 +157,7 @@ export const ViewAllCategoryQuestionsModal: React.FC<ViewAllCategoryQuestionsMod
     if (!file) return;
 
     if (file.size > 15 * 1024 * 1024) {
-      setErrorMsg('حجم الصورة كبير جداً (الحد الأقصى 15 ميغابايت)');
+      setErrorMsg('حجم الصورة كبير جدا (الحد الأقصى 15 ميغابايت)');
       return;
     }
 
@@ -260,7 +260,7 @@ export const ViewAllCategoryQuestionsModal: React.FC<ViewAllCategoryQuestionsMod
       });
 
       sound.playCorrect();
-      setSaveSuccessMsg('تم حفظ التعديلات محلياً في هذا المتصفح. لن تظهر تلقائياً عند بقية اللاعبين إلا بعد نشرها ضمن بيانات اللعبة.');
+      setSaveSuccessMsg('تم حفظ التعديلات محليا في هذا المتصفح. لن تظهر تلقائيا عند بقية اللاعبين إلا بعد نشرها ضمن بيانات اللعبة.');
       setErrorMsg('');
 
       // Refresh list
@@ -365,7 +365,7 @@ export const ViewAllCategoryQuestionsModal: React.FC<ViewAllCategoryQuestionsMod
               type="button"
               onClick={() => setShowExportModal(true)}
               className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition border border-amber-500/30 cursor-pointer shadow-sm"
-              title="تصدير كود الأسئلة كملف برمجياً"
+              title="تصدير كود الأسئلة كملف برمجيا"
             >
               <Code className="w-4 h-4 text-amber-400" />
               <span className="hidden md:inline">تصدير الكود البرمجي</span>
@@ -1108,7 +1108,7 @@ export const ViewAllCategoryQuestionsModal: React.FC<ViewAllCategoryQuestionsMod
 
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-3">
               <span className="text-xs text-slate-400">
-                يمكنك نسخ الكود ووضعه في ملفات المشروع البرمجية لتثبيت الصور والأسئلة دائماً.
+                يمكنك نسخ الكود ووضعه في ملفات المشروع البرمجية لتثبيت الصور والأسئلة دائما.
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <button

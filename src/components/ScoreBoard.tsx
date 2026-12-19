@@ -79,7 +79,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({
                   return (
                     <div
                       key={p.id}
-                      title={`${p.name} ${isUsed ? '(مستخْدَم)' : '(متاح)'}`}
+                      title={`${p.name} ${isUsed ? '(مستخدم)' : '(متاح)'}`}
                       className={`p-0.5 sm:p-1 rounded-md sm:rounded-lg border text-[9px] sm:text-[10px] font-bold flex items-center justify-center transition-all ${
                         isUsed
                           ? 'bg-slate-900/80 text-slate-600 border-slate-800 line-through opacity-40'
@@ -162,7 +162,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({
                   return (
                     <div
                       key={p.id}
-                      title={`${p.name} ${isUsed ? '(مستخْدَم)' : '(متاح)'}`}
+                      title={`${p.name} ${isUsed ? '(مستخدم)' : '(متاح)'}`}
                       className={`p-0.5 sm:p-1 rounded-md sm:rounded-lg border text-[9px] sm:text-[10px] font-bold flex items-center justify-center transition-all ${
                         isUsed
                           ? 'bg-slate-900/80 text-slate-600 border-slate-800 line-through opacity-40'

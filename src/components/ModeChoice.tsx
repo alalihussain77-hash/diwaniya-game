@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight, Layers, ListChecks, MessagesSquare } from 'lucide-react';
 
 const games = [
-  {id:'quiz', icon:MessagesSquare, title:'ركّز', detail:'٤ فئات عامة مشتركة، بعدها كل فريق يلعب فئتين خاصتين فيه.'},
-  {id:'ten', icon:ListChecks, title:'فكّر', detail:'اختاروا ٦ فئات وخمّنوا الإجابات العشر بكل جولة. الحكم يتحكّم من تلفونه.'},
-  {id:'both', icon:Layers, title:'العب الاثنين', detail:'ابدؤوا بـ«ركّز» بالفئات العامة ثم الخاصة، وبعدها العبوا «فكّر». نقاطكم تستمر لآخر جولة.'},
+  {id:'quiz', icon:MessagesSquare, title:'ركز', detail:'٤ فئات عامة مشتركة، بعدها كل فريق يلعب فئتين خاصتين فيه.'},
+  {id:'ten', icon:ListChecks, title:'فكر', detail:'اختاروا ٦ فئات وخمنوا الإجابات العشر بكل جولة. الحكم يتحكم من تلفونه.'},
+  {id:'both', icon:Layers, title:'العب الاثنين', detail:'ابدؤوا بـ«ركز» بالفئات العامة ثم الخاصة، وبعدها العبوا «فكر». نقاطكم تستمر لآخر جولة.'},
 ] as const;
 export type Mode = typeof games[number]['id'];
 

@@ -9,25 +9,25 @@ const categories = [
   {name:'كرة القدم', icon:Volleyball,
     about:'منتخبات ولاعبين ومدربين ومواقف من تاريخ كأس العالم وقوانين الملعب.', example:'منو كان بقائمة الأرجنتين في مونديال ٢٠٢٢؟'},
   {name:'الأندية', icon:Shield,
-    about:'تخمّنون اسم النادي من بطولاته ونتايجه ومشاركاته بالدوريات المحلية والعالمية.', example:'شنو الأندية اللي شاركت بمسابقات كرة القدم الكويتية؟'},
+    about:'تخمنون اسم النادي من بطولاته ونتايجه ومشاركاته بالدوريات المحلية والعالمية.', example:'شنو الأندية اللي شاركت بمسابقات كرة القدم الكويتية؟'},
   {name:'المطاعم', icon:Utensils,
     about:'سلاسل مطاعم وأطباق تلقونها بالمنيو وطرق تطلبون فيها أكلكم.', example:'شنو تطلبون من المازة بمطعم لبناني؟'},
   {name:'الكويت', icon:MapPin,
     about:'من مناطق الكويت وجزرها إلى نجوم الدراما الكويتية وأعمالهم.', example:'شنو المسلسلات اللي شاركت فيها حياة الفهد؟'},
   {name:'السفر', icon:Plane,
-    about:'مدن ووجهات ورموز مطارات ووسائل تنقّل تستخدمونها بالرحلات.', example:'شلون يتنقّل السائح من غير ما يسوق بنفسه؟'},
+    about:'مدن ووجهات ورموز مطارات ووسائل تنقل تستخدمونها بالرحلات.', example:'شلون يتنقل السائح من غير ما يسوق بنفسه؟'},
   {name:'الأكل', icon:Soup,
-    about:'مكوّنات وأصناف من مطابخ مختلفة، من الفواكه إلى الحلويات.', example:'شنو تعرفون من أنواع الحمضيات؟'},
+    about:'مكونات وأصناف من مطابخ مختلفة، من الفواكه إلى الحلويات.', example:'شنو تعرفون من أنواع الحمضيات؟'},
   {name:'دول وقارات', icon:Globe,
-    about:'تحدّدون الدول حسب القارة أو المنطقة الجغرافية أو موقع العاصمة.', example:'أي دول عربية عواصمها في آسيا؟'},
+    about:'تحددون الدول حسب القارة أو المنطقة الجغرافية أو موقع العاصمة.', example:'أي دول عربية عواصمها في آسيا؟'},
   {name:'ثقافة عامة', icon:Lightbulb,
     about:'أسئلة من أكثر من مجال، منها العلوم والموسيقى والرياضة.', example:'شنو الآلات الموسيقية اللي تعزفون عليها بالنفخ؟'},
   {name:'أفلام', icon:Film,
-    about:'تربطون الأفلام بنجومها ومخرجينها والجوائز اللي فازت فيها.', example:'شنو الأفلام اللي مثّل فيها ليوناردو دي كابريو؟'},
+    about:'تربطون الأفلام بنجومها ومخرجينها والجوائز اللي فازت فيها.', example:'شنو الأفلام اللي مثل فيها ليوناردو دي كابريو؟'},
   {name:'مسلسلات', icon:Tv,
-    about:'مسلسلات أجنبية تخمّنونها من قصتها أو شبكتها، وأسئلة عن طاقم التمثيل.', example:'شنو المسلسلات الأمريكية اللي تدور حول المحامين والقضايا؟'},
+    about:'مسلسلات أجنبية تخمنونها من قصتها أو شبكتها، وأسئلة عن طاقم التمثيل.', example:'شنو المسلسلات الأمريكية اللي تدور حول المحامين والقضايا؟'},
   {name:'الونس والضحك', icon:Laugh,
-    about:'مواقف من سوالف الربع والبيت. خمّنوا الردود الطريفة اللي على اللوحة.', example:'رفيجكم يقول «أنا بالطريج»… وين تتوقّعونه للحين؟'},
+    about:'مواقف من سوالف الربع والبيت. خمنوا الردود الطريفة اللي على اللوحة.', example:'رفيجكم يقول «أنا بالطريج»… وين تتوقعونه للحين؟'},
   {name:'السيارات', icon:Car,
     about:'ماركات وموديلات وقطع بالسيارة، ومواقف تمر عليكم بالكراج.', example:'شنو تعرفون من موديلات تويوتا؟'},
   {name:'الأغاني', icon:Music,
@@ -35,19 +35,19 @@ const categories = [
   {name:'الألعاب الإلكترونية', icon:Gamepad2,
     about:'من ألعاب الموبايل والكونسول إلى شخصيات الألعاب ومراحلها.', example:'شنو تقدرون تبنون في ماينكرافت؟'},
   {name:'السوشيال ميديا', icon:Share2,
-    about:'تطبيقات وستوريّات وتصوير ومونتاج، من نشر البوست إلى تفاعل المتابعين.', example:'شنو تقدرون تضيفون للستوري؟'},
+    about:'تطبيقات وستوريات وتصوير ومونتاج، من نشر البوست إلى تفاعل المتابعين.', example:'شنو تقدرون تضيفون للستوري؟'},
   {name:'الحيوانات', icon:PawPrint,
     about:'حيوانات من البر والبحر، وأصواتها وأسماء صغارها وطريقة حركتها.', example:'شنو تعرفون من أسماء صغار الحيوانات؟'},
   {name:'الرياضات المختلفة', icon:Medal,
-    about:'ألعاب فردية وجماعية ومعدّات رياضية ومصطلحات تسمعونها بالمباريات.', example:'شنو الرياضات اللي تحتاج مضرب؟'},
+    about:'ألعاب فردية وجماعية ومعدات رياضية ومصطلحات تسمعونها بالمباريات.', example:'شنو الرياضات اللي تحتاج مضرب؟'},
   {name:'المسرحيات', icon:Drama,
     about:'مسرحيات كويتية ومصرية ونجومها، ومواقف تصير على الخشبة وبالكواليس.', example:'اذكر أسماء ١٠ مسرحيات كويتية.'},
   {name:'الدين الإسلامي', icon:MoonStar,
-    about:'سور القرآن الكريم وقصص الأنبياء والصحابة والأخلاق الإسلامية.', example:'شنو السور اللي تتذكرونها من جزء عمّ؟'},
+    about:'سور القرآن الكريم وقصص الأنبياء والصحابة والأخلاق الإسلامية.', example:'شنو السور اللي تتذكرونها من جزء عم؟'},
   {name:'التاريخ', icon:Landmark,
-    about:'حضارات وشخصيات واختراعات ومعالم، وفيها أسئلة عن تراث الخليج.', example:'شنو المهن اللي كانت معروفة بالخليج قديماً؟'},
+    about:'حضارات وشخصيات واختراعات ومعالم، وفيها أسئلة عن تراث الخليج.', example:'شنو المهن اللي كانت معروفة بالخليج قديما؟'},
   {name:'المشاهير', icon:Star,
-    about:'تخمّنون أسماء شخصيات عربية وعالمية حسب مجال شهرتها، من الفن إلى العلوم.', example:'منو تعرفون من شعراء العرب؟'},
+    about:'تخمنون أسماء شخصيات عربية وعالمية حسب مجال شهرتها، من الفن إلى العلوم.', example:'منو تعرفون من شعراء العرب؟'},
   {name:'البيت', icon:House,
     about:'أغراض بكل غرفة وشغل البيت والمواقف اليومية اللي تصير فيه.', example:'شنو الأشياء الصغيرة اللي دايم تضيع بالبيت؟'},
   {name:'أيام الطفولة', icon:Blocks,
@@ -223,7 +223,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const waiting = view?.phase === 'waiting';
   useEffect(()=>{
     const previousTitle=document.title;
-    document.title = judge ? 'ديوانيه | الحكم' : 'ديوانيه | فكّر';
+    document.title = judge ? 'ديوانيه | الحكم' : 'ديوانيه | فكر';
     if (waiting && !judge) QRCode.toDataURL(url,{width:560,margin:3,errorCorrectionLevel:'M'}).then(setQr);
     return ()=>{document.title=previousTitle};
   },[url,waiting]);
@@ -291,7 +291,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
       setNotice('');
       setSession(created);
     } catch {
-      setNotice('تعذّر تجهيز الرمز، حاول مرة ثانية');
+      setNotice('تعذر تجهيز الرمز، حاول مرة ثانية');
       setSession(newSession());
     } finally {
       locked.current=false;
@@ -342,7 +342,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const total=cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
-    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانيه <ThemeSwitch/></b><span>فكّر</span>
+    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانيه <ThemeSwitch/></b><span>فكر</span>
       {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}
       {picking && onBack && <button type="button" className="justify-self-end text-xs sm:text-sm px-2! py-2! leading-tight" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
     </header>
@@ -386,7 +386,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
     </section>}
     {!picking && notice && <div role="alert">{notice} <button onClick={()=>setRetry(n=>n+1)}>إعادة المحاولة</button>
       {!judge && <button onClick={reset}>غرفة جديدة</button>}</div>}
-    {!picking && !view && !notice && <h2>جاري تجهيز التحدّي…</h2>}
+    {!picking && !view && !notice && <h2>جاري تجهيز التحدي…</h2>}
     {view && !started && !result && (judge ?
       <section className="ref-center"><Check size={44}/><h1>أنت الحكم</h1><p>بانتظار بدء اللعبة من شاشة الفريقين</p></section> :
       waiting ? <section className="ref-lobby">
@@ -394,7 +394,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
           {qr && <img alt="رمز دخول الحكم" src={qr}/>}
           <button onClick={async()=>{try{await navigator.clipboard.writeText(url); setCopied(true)}catch{window.prompt('انسخ رابط الحكم',url)}}}><Copy size={16}/>{copied?'تم النسخ':'نسخ رابط الحكم'}</button>
         </div>
-        <div><h1>منو الحكم؟</h1><p>خلّ الحكم يمسح الرمز بكاميرا تلفونه.</p>
+        <div><h1>منو الحكم؟</h1><p>خل الحكم يمسح الرمز بكاميرا تلفونه.</p>
         <button className="ref-back" onClick={reset}>العودة لاختيار الفئات</button></div>
       </section> : <section className="ref-center" aria-live="polite">
         <Check size={42}/><h1>تم اختيار الحكم</h1>
@@ -414,13 +414,13 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
           <strong dir="ltr">{view.scores[i]}</strong>
         </button>)}</section>
       <h1>{view.title}</h1>
-        <p>{judge ? 'الدور على '+view.names[team] : 'خمّنوا الإجابات العشر المختارة'} · {total}/10</p>
+        <p>{judge ? 'الدور على '+view.names[team] : 'خمنوا الإجابات العشر المختارة'} · {total}/10</p>
         {judge && view.options?.length === 4 && <>
           <button type="button" className="change-question" disabled={busy} onClick={()=>picker.current?.showModal()}>
             <RefreshCw size={16}/>تغيير السؤال
           </button>
           <dialog className="question-picker" ref={picker} aria-labelledby="picker-title">
-            <h2 id="picker-title">اختَر سؤال بديل · {categories[view.category].name}</h2>
+            <h2 id="picker-title">اختر سؤال بديل · {categories[view.category].name}</h2>
             <p>النقاط محفوظة. عند الاختيار يبدأ وقت جديد للفريق اللي عليه الدور.</p>
             {view.options.map((option,i)=>
               <button key={option.id} disabled={busy} onClick={()=>{
@@ -432,8 +432,8 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
             <button className="cancel-choice" onClick={()=>picker.current?.close()}>إلغاء</button>
           </dialog>
         </>}
-        {judge && view.category===10 && <p className="turn-hint">خمّنوا إجابات القائمة. ما ينخصم شي إلا إذا قالوا فخ من الأربعة.</p>}
-        {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيًا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
+        {judge && view.category===10 && <p className="turn-hint">خمنوا إجابات القائمة. ما ينخصم شي إلا إذا قالوا فخ من الأربعة.</p>}
+        {judge && <p className="turn-hint">بعد كل إجابة أو فخ ينتقل الدور تلقائيا. اضغط على اسم الفريق لتغيير الدور أو تجديد الوقت.</p>}
         <section className="ref-cards">{cards.map((card,i)=>
           <button key={i} data-answer-slot={i} disabled={!judge||team===-1||busy||card.team!==null}
             className={card.team===null?'':'side'+card.team} onClick={()=>act('award',{index:i,team})}>
@@ -452,7 +452,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
         </section>}
         {judge && <footer><button disabled={busy||(!total && !view.traps?.some(t=>t.team!==null))} onClick={()=>act('undo')}><Undo2 size={16}/>تراجع</button>
           {team!==-1 && <button disabled={busy} onClick={()=>{if(confirm('إنهاء وقت '+view.names[team]+'؟'))act('endTurn',{team})}}>إنهاء الدور</button>}
-          <button className="gold" disabled={busy} onClick={()=>{if(total===10||confirm(last?'إنهاء التحدّي وعرض النتيجة؟':'الانتقال للسؤال التالي وإغلاق الخانات المتبقية؟'))act('next')}}>{last?'النتيجة النهائية':'السؤال التالي'}<ArrowLeft size={16}/></button></footer>}
+          <button className="gold" disabled={busy} onClick={()=>{if(total===10||confirm(last?'إنهاء التحدي وعرض النتيجة؟':'الانتقال للسؤال التالي وإغلاق الخانات المتبقية؟'))act('next')}}>{last?'النتيجة النهائية':'السؤال التالي'}<ArrowLeft size={16}/></button></footer>}
     </>}
   </main>
 }

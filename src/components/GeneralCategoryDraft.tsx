@@ -86,7 +86,7 @@ export const GeneralCategoryDraft: React.FC<GeneralCategoryDraftProps> = ({
             <button
               onClick={handleAutoSelect}
               className="px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 font-extrabold text-xs flex items-center gap-2 transition hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              title="اختر عشوائياً بدلاً عنك"
+              title="اختر عشوائيا بدلا عنك"
             >
               <Dices className="w-4 h-4 text-amber-400 animate-spin-slow" />
               <span>اختيار عشوائي 🎲</span>

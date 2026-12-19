@@ -41,7 +41,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
       const userSnap = await getDoc(userRef);
 
       if (userSnap.exists()) {
-        // المستخدم موجود مسبقاً -> الحفاظ التام على رصيده الحالي وسجل ألعابه دون أي إعادة تعيين
+        // المستخدم موجود مسبقا -> الحفاظ التام على رصيده الحالي وسجل ألعابه دون أي إعادة تعيين
         const data = userSnap.data();
         const userName = displayNameOverride || user.displayName || data?.name || data?.displayName || name || 'لاعب ديوانية';
         const updatePayload: Record<string, any> = {
@@ -147,7 +147,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             } catch (autoCreateErr: any) {
               // If it failed because password was wrong for existing account
               if (autoCreateErr?.code === 'auth/email-already-in-use') {
-                throw new Error('البريد مسجل مسبقاً بكلمة مرور أخرى، يرجى التأكد من كلمة المرور');
+                throw new Error('البريد مسجل مسبقا بكلمة مرور أخرى، يرجى التأكد من كلمة المرور');
               }
               throw autoCreateErr;
             }
@@ -174,7 +174,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
       if (code === 'auth/network-request-failed' || code === 'auth/api-key-not-valid' || code === 'auth/internal-error') {
         errMsg = 'تعذر الاتصال بخدمة Firebase. تأكد من إعدادات Firebase واتصال الإنترنت ثم حاول مرة أخرى.';
       } else if (code === 'auth/wrong-password') {
-        errMsg = 'كلمة المرور غير صحيحة لهذا البريد المسجل مسبقاً';
+        errMsg = 'كلمة المرور غير صحيحة لهذا البريد المسجل مسبقا';
       } else if (code === 'auth/invalid-email') {
         errMsg = 'صيغة البريد الإلكتروني غير صحيحة';
       } else if (code === 'auth/weak-password') {
@@ -414,7 +414,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 
         <div className="mt-6 text-center pt-4 border-t border-slate-800/80 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
           <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-          <span>مُؤمّن بواسطة Firebase Authentication & Firestore</span>
+          <span>مؤمن بواسطة Firebase Authentication & Firestore</span>
         </div>
 
       </div>

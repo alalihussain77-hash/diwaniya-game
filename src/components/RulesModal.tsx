@@ -14,10 +14,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({ userId, onClose }) => {
 
   const handleClearHistory = async () => {
     sound.playClick();
-    if (window.confirm('هل أنت تأكد من إعادة تصفير سجل الأسئلة المستخدمة؟ سيمكنك ذلك من رؤية جميع الأسئلة مجدداً.')) {
+    if (window.confirm('هل أنت تأكد من إعادة تصفير سجل الأسئلة المستخدمة؟ سيمكنك ذلك من رؤية جميع الأسئلة مجددا.')) {
       await clearUsedQuestions(userId);
       setUsedCount(0);
-      setResetMessage('تم تصفير سجل الأسئلة بنجاح! ستظهر لك الأسئلة مجدداً.');
+      setResetMessage('تم تصفير سجل الأسئلة بنجاح! ستظهر لك الأسئلة مجددا.');
       setTimeout(() => setResetMessage(null), 4000);
     }
   };
@@ -69,7 +69,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ userId, onClose }) => {
             <div>
               <h4 className="font-extrabold text-white mb-0.5">نظام 1000+ سؤال لكل فئة وعدم التكرار 🎯</h4>
               <p className="text-slate-300 leading-relaxed">
-                تحتوي اللعبة على بنك ضخم يضم 1000 سؤال متجدد لكل فئة. الأسئلة التي تراها لا تظهر لك مرة أخرى مطلقاً، وعند إكمال جميع الأسئلة يتم إعادة تصفير الفئة تلقائياً لاستمرار اللعب دون توقف!
+                تحتوي اللعبة على بنك ضخم يضم 1000 سؤال متجدد لكل فئة. الأسئلة التي تراها لا تظهر لك مرة أخرى مطلقا، وعند إكمال جميع الأسئلة يتم إعادة تصفير الفئة تلقائيا لاستمرار اللعب دون توقف!
               </p>
             </div>
           </div>
@@ -80,7 +80,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ userId, onClose }) => {
               <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
               <div>
                 <div className="font-extrabold text-white text-xs">عدد الأسئلة المستعملة لديك:</div>
-                <div className="text-amber-300 text-sm font-black">{usedCount} سؤال مر عليك سابقاً</div>
+                <div className="text-amber-300 text-sm font-black">{usedCount} سؤال مر عليك سابقا</div>
               </div>
             </div>
             <button

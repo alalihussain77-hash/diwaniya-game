@@ -101,7 +101,7 @@ export const BuyCreditsModal: React.FC<BuyCreditsModalProps> = ({
     }
 
     if (!localGuestFallbackEnabled) {
-      setError('تفعيل الأكواد متوقف مؤقتاً حتى يتم ربطه بخدمة آمنة. لن يتم تعديل رصيدك.');
+      setError('تفعيل الأكواد متوقف مؤقتا حتى يتم ربطه بخدمة آمنة. لن يتم تعديل رصيدك.');
       sound.playWrong();
       return;
     }
@@ -180,7 +180,7 @@ export const BuyCreditsModal: React.FC<BuyCreditsModalProps> = ({
           </h2>
 
           <p className="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
-            {userName ? `أهلاً بك يا ${userName}، ` : ''}أدخل كود التفعيل المكون من رمز للحصول على 10 ألعاب جديدة وحصرية
+            {userName ? `أهلا بك يا ${userName}، ` : ''}أدخل كود التفعيل المكون من رمز للحصول على 10 ألعاب جديدة وحصرية
           </p>
 
           {/* Current Credits Display Pill */}
@@ -218,7 +218,7 @@ export const BuyCreditsModal: React.FC<BuyCreditsModalProps> = ({
             <div className="space-y-2">
               <label className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                 <Gift className="w-4 h-4 text-amber-400" />
-                <span>أدخل كود التفعيل (يُعطي 10 ألعاب):</span>
+                <span>أدخل كود التفعيل (يعطي 10 ألعاب):</span>
               </label>
 
               <div className="relative">
@@ -247,7 +247,7 @@ export const BuyCreditsModal: React.FC<BuyCreditsModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-amber-300 flex items-center gap-1">
                   <Gift className="w-4 h-4 text-amber-400" />
-                  قائمة 10 أكواد متوفرة (كل كود يُعطي 10 ألعاب):
+                  قائمة 10 أكواد متوفرة (كل كود يعطي 10 ألعاب):
                 </span>
                 <span className="text-[10px] text-slate-400">انقر للتعبئة التلقائية</span>
               </div>

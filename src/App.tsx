@@ -442,7 +442,7 @@ export default function App() {
     setStage(mode==='both' ? 'ten' : 'game-over');
   }
   function finishManually(){
-    if(mode==='both' && !window.confirm('تنهون «ركّز» الحين وتنتقلون إلى «فكّر» بنفس النقاط؟')) return;
+    if(mode==='both' && !window.confirm('تنهون «ركز» الحين وتنتقلون إلى «فكر» بنفس النقاط؟')) return;
     finishQuestions();
   }
   // Monitor automatic game completion
@@ -694,7 +694,7 @@ export default function App() {
   }
 
   if(stage==='ten' && user){
-    return <React.Suspense fallback={<div className="arena">جاري تجهيز فكّر…</div>}>
+    return <React.Suspense fallback={<div className="arena">جاري تجهيز فكر…</div>}>
       <TenChallenge match={{id:matchId,names:[team1.name,team2.name],scores:[team1.score,team2.score],combined:mode==='both'}}
         onBack={mode==='ten' ? ()=>setStage('mode') : undefined}
         onComplete={finishCombined} onNewGame={handleResetGame}/>
@@ -924,7 +924,7 @@ export default function App() {
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-indigo-400 font-bold">•</span>
-                  <span>{mode === 'both' ? 'بعد الفئات الخاصة تختارون ٦ فئات للعبة «فكّر» وتكملون بنفس النقاط.' : 'الأسئلة مخصصة في مجالات تخصصكم لحصد أعلى النقاط وحسم الفوز النهائي!'}</span>
+                  <span>{mode === 'both' ? 'بعد الفئات الخاصة تختارون ٦ فئات للعبة «فكر» وتكملون بنفس النقاط.' : 'الأسئلة مخصصة في مجالات تخصصكم لحصد أعلى النقاط وحسم الفوز النهائي!'}</span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-indigo-400 font-bold">•</span>

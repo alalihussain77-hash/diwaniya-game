@@ -127,7 +127,7 @@ export const AddCarQuestionModal: React.FC<AddCarQuestionModalProps> = ({
                 إضافة سؤال جديد لفئة السيارات 🚗
               </h3>
               <p className="text-[11px] sm:text-xs text-amber-300">
-                سيتم حفظ السؤال في المتصفح وزيادة عداد الأسئلة فوراً
+                سيتم حفظ السؤال في المتصفح وزيادة عداد الأسئلة فورا
               </p>
             </div>
           </div>

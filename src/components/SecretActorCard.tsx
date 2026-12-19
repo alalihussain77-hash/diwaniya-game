@@ -114,7 +114,7 @@ export const SecretActorCard: React.FC<SecretActorCardProps> = ({
             <span>قوانين التمثيل الصامت:</span>
           </div>
           <ul className="list-disc list-inside space-y-0.5 text-[11px] text-rose-200/90 pr-1">
-            <li>ممنوع الكلام أو الهمس أو إصدار أي أصوات تماماً.</li>
+            <li>ممنوع الكلام أو الهمس أو إصدار أي أصوات تماما.</li>
             <li>ممنوع الإشارة إلى أشياء حقيقية موجودة في الغرفة.</li>
             <li>استخدم إشارات اليدين وحركات الجسد لتوصيل المعنى لفريقك.</li>
           </ul>

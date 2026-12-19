@@ -118,7 +118,7 @@ export const ViewAllCarQuestionsModal: React.FC<ViewAllCarQuestionsModalProps> =
     if (!file) return;
 
     if (file.size > 3 * 1024 * 1024) {
-      setErrorMsg('حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 3 ميغابايت');
+      setErrorMsg('حجم الصورة كبير جدا، يرجى اختيار صورة أقل من 3 ميغابايت');
       return;
     }
 
@@ -235,7 +235,7 @@ export const ViewAllCarQuestionsModal: React.FC<ViewAllCarQuestionsModalProps> =
                 </span>
               </div>
               <p className="text-xs text-slate-400 hidden sm:block">
-                استعرض كافة الأسئلة والصور والإجابات مع إمكانية تعديل أي سؤال وحفظه فوراً
+                استعرض كافة الأسئلة والصور والإجابات مع إمكانية تعديل أي سؤال وحفظه فورا
               </p>
             </div>
           </div>
@@ -327,7 +327,7 @@ export const ViewAllCarQuestionsModal: React.FC<ViewAllCarQuestionsModalProps> =
         {/* Main Body: Two-step Flow (List View First -> Detail/Edit View upon Click) */}
         <div className="flex-1 overflow-hidden flex flex-col bg-slate-900/90">
           {!selectedQuestion ? (
-            /* 1. Questions Grid / Overview View (قائمة الأسئلة تظهر أولاً) */
+            /* 1. Questions Grid / Overview View (قائمة الأسئلة تظهر أولا) */
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
               <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-4 px-1">
                 <span className="text-sm font-extrabold text-slate-200">
@@ -342,7 +342,7 @@ export const ViewAllCarQuestionsModal: React.FC<ViewAllCarQuestionsModalProps> =
                 <div className="text-center py-16 px-4 bg-slate-950/60 rounded-2xl border border-slate-800 text-slate-400 space-y-3">
                   <AlertCircle className="w-10 h-10 mx-auto text-amber-400/80" />
                   <p className="text-base font-bold text-slate-200">لا توجد أسئلة تطابق بحثك</p>
-                  <p className="text-xs text-slate-400">جرب البحث بكلمة أخرى أو أضف سؤالاً جديداً</p>
+                  <p className="text-xs text-slate-400">جرب البحث بكلمة أخرى أو أضف سؤالا جديدا</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -842,7 +842,7 @@ export const ViewAllCarQuestionsModal: React.FC<ViewAllCarQuestionsModalProps> =
         <div className="py-2.5 px-4 sm:px-6 bg-slate-950 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>كافة التعديلات والإضافات تُحفظ في ذاكرة المتصفح تلقائياً</span>
+            <span>كافة التعديلات والإضافات تحفظ في ذاكرة المتصفح تلقائيا</span>
           </div>
 
           <button
