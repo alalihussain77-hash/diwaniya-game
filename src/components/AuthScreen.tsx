@@ -219,9 +219,6 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           <h2 className="text-2xl font-black bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
             تحدي ديوانيه - تسجيل الدخول
           </h2>
-          <p className="text-xs text-slate-400 mt-1 font-medium">
-            قم بتسجيل الدخول لحفظ ألعابك ونقاطك في سحابة Firebase بشكل دائم!
-          </p>
         </div>
 
         {/* Mode Selector Tabs */}
