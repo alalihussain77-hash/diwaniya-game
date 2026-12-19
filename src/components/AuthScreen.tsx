@@ -5,32 +5,15 @@ import {
   signInWithPopup, 
   GoogleAuthProvider, 
   sendPasswordResetEmail, 
-  updateProfile, 
-  signInAnonymously 
+  updateProfile
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { createLocalGuestUser, localGuestFallbackEnabled } from '../lib/localTesting';
-import { Sparkles, Mail, Lock, User as UserIcon, LogIn, UserPlus, KeyRound, AlertCircle, CheckCircle, ShieldCheck } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, LogIn, UserPlus, KeyRound, AlertCircle, CheckCircle, ShieldCheck } from 'lucide-react';
 
 interface AuthScreenProps {
   onSuccess: (user?: any) => void;
-}
-
-function isFirebaseUnavailableError(error: any): boolean {
-  const code = error?.code || '';
-  const message = String(error?.message || '').toLowerCase();
-
-  return (
-    code === 'auth/api-key-not-valid' ||
-    code === 'auth/network-request-failed' ||
-    code === 'auth/internal-error' ||
-    message.includes('api key not valid') ||
-    message.includes('api-key-not-valid') ||
-    message.includes('failed to fetch') ||
-    message.includes('network') ||
-    message.includes('offline')
-  );
 }
 
 export function AuthScreen({ onSuccess }: AuthScreenProps) {
@@ -100,32 +83,6 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
       }
     } catch (e) {
       console.warn('Firestore user save handled:', e);
-    }
-  };
-
-  const handleGuestSignIn = async () => {
-    setError(null);
-    setMessage(null);
-    setLoading(true);
-    try {
-      const userCredential = await signInAnonymously(auth);
-      await saveUserToFirestore(userCredential.user, 'زائر ديوانية');
-      onSuccess(userCredential.user);
-    } catch (err: any) {
-      const code = err?.code || '';
-      const rawMessage = err?.message || 'تعذر الاتصال بـ Firebase';
-      console.warn('Anonymous sign-in failed:', code, rawMessage);
-      if (localGuestFallbackEnabled && isFirebaseUnavailableError(err)) {
-        onSuccess(createLocalGuestUser());
-        return;
-      }
-      setError(
-        code === 'auth/operation-not-allowed'
-          ? 'الدخول كزائر غير مفعّل حالياً. يرجى تفعيل Anonymous من إعدادات Firebase.'
-          : `تعذر الدخول كزائر: ${rawMessage}`
-      );
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -258,11 +215,9 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         
         {/* Top Header & Branding */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 via-yellow-500 to-amber-400 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-500/20 text-slate-950">
-            <Sparkles className="w-8 h-8 fill-slate-950" />
-          </div>
+          <img src="/diwaniya-face.webp" alt="ديوانيه" width="96" height="96" className="mx-auto mb-3 w-24 h-24 object-contain rounded-full bg-white p-1" />
           <h2 className="text-2xl font-black bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
-            تحدي ديوانية - تسجيل الدخول
+            تحدي ديوانيه - تسجيل الدخول
           </h2>
           <p className="text-xs text-slate-400 mt-1 font-medium">
             قم بتسجيل الدخول لحفظ ألعابك ونقاطك في سحابة Firebase بشكل دائم!
@@ -430,16 +385,6 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             </div>
 
             <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={handleGuestSignIn}
-                disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
-              >
-                <Sparkles className="w-4 h-4 fill-slate-950" />
-                <span>تجربة اللعبة فوراً كزائر 🚀</span>
-              </button>
-
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
