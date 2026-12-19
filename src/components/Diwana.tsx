@@ -42,13 +42,13 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
     <section><div className="dw-heading"><h2>{panel===5?'حسابي':items[panel??0]?.[0]}</h2><button aria-label="إغلاق" onClick={()=>dialog.current?.close()}><X/></button></div>
     {panel===0&&<div className="dw-guide">
      <p>سمّوا الفريقين واختاروا طريقة اللعب.</p>
-     <p><b>أسئلة وأجوبة</b>اختاروا ٤ فئات عامة مشتركة، بعدها كل فريق يختار فئتين خاصتين فيه. اختاروا قيمة السؤال وحددوا منو جاوب صح.</p>
-     <p><b>تحدّي العشرة</b>اختاروا ٦ فئات. الحكم يمسح الباركود من تلفونه ويسجّل الإجابات. خمّنوا الإجابات العشر وانتبهوا للأفخاخ اللي تخصم نقاط.</p>
-     <p><b>العب الاثنين</b>العامة ثم الخاصة ثم تحدّي العشرة. نقاطكم تستمر لين نهاية المباراة.</p>
+     <p><b>ركّز</b>اختاروا ٤ فئات عامة مشتركة، بعدها كل فريق يختار فئتين خاصتين فيه. اختاروا قيمة السؤال وحددوا منو جاوب صح.</p>
+     <p><b>فكّر</b>اختاروا ٦ فئات. الحكم يمسح الباركود من تلفونه ويسجّل الإجابات. خمّنوا الإجابات العشر وانتبهوا للأفخاخ اللي تخصم نقاط.</p>
+     <p><b>العب الاثنين</b>ابدؤوا بـ«ركّز» بالفئات العامة ثم الخاصة، وبعدها العبوا «فكّر». نقاطكم تستمر لين نهاية المباراة.</p>
     </div>}
     {panel===1&&<><p>آخر المباريات المكتملة على هالجهاز</p>
       {!history.length&&<p>ما عندك مباريات محفوظة للحين.</p>}
-      {history.map(m=><div className="dw-history" key={m.id}><small>{new Date(m.date).toLocaleDateString('ar-KW')} · {m.mode==='both'?'العب الاثنين':m.mode==='ten'?'تحدّي العشرة':'أسئلة وأجوبة'}</small>
+      {history.map(m=><div className="dw-history" key={m.id}><small>{new Date(m.date).toLocaleDateString('ar-KW')} · {m.mode==='both'?'العب الاثنين':m.mode==='ten'?'فكّر':'ركّز'}</small>
         <b>{m.names[0]}　{m.scores[0]} — {m.scores[1]}　{m.names[1]}</b></div>)}</>}
     {(panel===3||panel===4)&&<Catalog categories={categories} favorites={panel===4}/>}
     {panel===5&&(uid?<div className="dw-guide"><b>{account||'زائر ديوانيه'}</b><p>رصيد الألعاب　{balance}</p><button onClick={()=>{dialog.current?.close();signOut()}}>تسجيل الخروج</button></div>:<button className="dw-primary" onClick={start}>تسجيل الدخول</button>)}

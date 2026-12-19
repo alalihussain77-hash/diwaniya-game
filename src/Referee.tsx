@@ -223,7 +223,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const waiting = view?.phase === 'waiting';
   useEffect(()=>{
     const previousTitle=document.title;
-    document.title = judge ? 'ديوانيه | الحكم' : 'ديوانيه | تحدّي العشرة';
+    document.title = judge ? 'ديوانيه | الحكم' : 'ديوانيه | فكّر';
     if (waiting && !judge) QRCode.toDataURL(url,{width:560,margin:3,errorCorrectionLevel:'M'}).then(setQr);
     return ()=>{document.title=previousTitle};
   },[url,waiting]);
@@ -342,7 +342,7 @@ export default function Referee({match,onBack,onNewGame,onComplete}:MatchProps =
   const total=cards.filter(c=>c.team!==null).length || 0;
   const last=view && view.round+1===view.count;
   return <main className={'arena '+(judge?'ref-phone':'ref-display')} dir="rtl">
-    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانيه <ThemeSwitch/></b><span>تحدّي العشرة</span>
+    <header className={!judge && !started ? 'grid! grid-cols-[1fr_auto_1fr]' : undefined}><b className="justify-self-start"><Trophy size={20}/> ديوانيه <ThemeSwitch/></b><span>فكّر</span>
       {judge ? <small>لوحة الحكم</small> : started && <small>{categories[view.category].name} · {view.round+1} من {view.count}</small>}
       {picking && onBack && <button type="button" className="justify-self-end text-xs sm:text-sm px-2! py-2! leading-tight" disabled={busy} onClick={onBack}>رجوع لاختيار اللعبة</button>}
     </header>
