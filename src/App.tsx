@@ -1,3 +1,18 @@
+function subscribeToTrial(refresh:()=>void){
+  window.addEventListener('storage',refresh);
+  window.addEventListener('trial-change',refresh);
+  return ()=>{
+    window.removeEventListener('storage',refresh);
+    window.removeEventListener('trial-change',refresh);
+  };
+}
+function readTrial(raw:string|null):{used:string[],remaining:number}{
+  try{
+    const data=JSON.parse(raw||'null');
+    if(Array.isArray(data?.used)&&Number.isInteger(data.remaining)&&data.remaining>=0)return data;
+  }catch{}
+  return {used:[],remaining:0};
+}
 import { Home, rememberMatch } from './components/Diwana';
 import { ModeChoice, type Mode } from './components/ModeChoice';
 import React, { useState, useEffect } from 'react';
@@ -17,7 +32,7 @@ import { QuestionModal } from './components/QuestionModal';
 import { ResultsView } from './components/ResultsView';
 import { RulesModal } from './components/RulesModal';
 import { AuthScreen } from './components/AuthScreen';
-import { BuyCreditsModal } from './components/BuyCreditsModal';
+import { BuyCreditsModal, trialEnabled, findCode } from './components/BuyCreditsModal';
 import { SecretActorCard } from './components/SecretActorCard';
 import { createLocalGuestUser, LOCAL_GUEST_UID, isLocalGuestUser, localGuestFallbackEnabled } from './lib/localTesting';
 import { sound } from './utils/sound';
@@ -102,7 +117,15 @@ export default function App() {
 
   // Rules & Games Balance Modal State
   const [showRules, setShowRules] = useState(false);
-  const [gamesBalance, setGamesBalance] = useState<number>(0);
+  const [baseBalance, setGamesBalance] = useState<number>(0);
+  const trialKey=trialEnabled && user ? 'diwaniya:trial:20261220:'+user.uid : '';
+  const snapshot=React.useSyncExternalStore(subscribeToTrial,()=>trialKey?localStorage.getItem(trialKey):null);
+  const trial=readTrial(snapshot);
+  const gamesBalance=baseBalance+trial.remaining;
+  function saveTrial(next:typeof trial){
+    localStorage.setItem(trialKey,JSON.stringify(next));
+    window.dispatchEvent(new Event('trial-change'));
+  }
   const [showBuyCreditsModal, setShowBuyCreditsModal] = useState<boolean>(false);
 
   function restoreMatch(uid:string) {
@@ -552,17 +575,19 @@ export default function App() {
 
   // Games Balance Purchase Handler
   const handlePurchaseSuccess = async (addedGamesCount: number, redeemedCode?: string) => {
-    if (!user || !isLocalGuestUser(user as any)) return;
-
-    setGamesBalance((prev) => {
-      const nextBal = prev + addedGamesCount;
-      localStorage.setItem(`diwaniya_games_balance_${user.uid}`, nextBal.toString());
-      return nextBal;
-    });
+    const item=findCode(redeemedCode||'');
+    if(!trialKey||!item||item.games!==addedGamesCount)throw Error('Invalid trial code');
+    const current=readTrial(localStorage.getItem(trialKey));
+    if(current.used.includes(item.code))throw Error('Already redeemed');
+    saveTrial({used:[...current.used,item.code],remaining:current.remaining+item.games});
   };
 
   // Deduct 1 game from gamesBalance helper
   const deductOneGameBalance = () => {
+    if(trialKey&&trial.remaining>0){
+      saveTrial({...trial,remaining:trial.remaining-1});
+      return;
+    }
     if (!user) {
       setGamesBalance(0);
       return;
@@ -963,7 +988,7 @@ export default function App() {
 
       {/* BUY GAME CREDITS / RECHARGE MODAL */}
       {showBuyCreditsModal && (
-        <BuyCreditsModal
+        <BuyCreditsModal key={trialKey} usedCodes={trial.used}
           currentCredits={gamesBalance}
           userName={user?.displayName || user?.email || undefined}
           onClose={() => setShowBuyCreditsModal(false)}
