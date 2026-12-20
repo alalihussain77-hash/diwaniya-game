@@ -1,6 +1,7 @@
+import {categoryHelp} from './categoryHelp';
 import {ThemeSwitch,read,write} from '../Theme';
 import React, {useState,useRef,useEffect} from 'react';
-import {Volume2, VolumeX, BookOpen, History, Plus, LayoutGrid, Heart, UserRound, Search, Check, X, Shuffle, ArrowLeft} from 'lucide-react';
+import {CircleAlert,Volume2, VolumeX, BookOpen, History, Plus, LayoutGrid, Heart, UserRound, Search, Check, X, Shuffle, ArrowLeft} from 'lucide-react';
 import type {Category,Team} from '../types';
 import {CategoryCover} from './CategoryCover';
 import {getCategoryRemainingCount,getCategoryTotalCount} from '../utils/questionBank';
@@ -58,6 +59,9 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
 
 type Props={categories:Category[];favorites?:boolean;pick?:(category:Category)=>void;random?:()=>void;next?:()=>void;teams?:Team[];active?:string;change?:(id:'team1'|'team2')=>void};
 export function Catalog({categories,favorites=false,pick,random,next,teams,active,change}:Props){
+ const [info,setInfo]=useState<Category|null>(null);
+ const help=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{if(info)help.current?.showModal()},[info]);
  const [fav,setFav]=useState(()=>read<string[]>('diwana:favorites',[]));
  const [only,setOnly]=useState(favorites);
  const [tab,setTab]=useState('');
@@ -87,6 +91,9 @@ export function Catalog({categories,favorites=false,pick,random,next,teams,activ
          <CategoryCover id={c.id}/><b>{c.name}</b>
          {pick&&c.selectedByTeamId&&<span className="dw-chosen"><Check size={16}/>{owner?.name}</span>}
          </button>
+         <button type="button" className="dw-info" aria-label={'شرح فئة '+c.name} aria-haspopup="dialog" onClick={()=>setInfo(c)}>
+           <CircleAlert size={20} aria-hidden="true"/>
+         </button>
          <button className="dw-like" aria-label={'تفضيل '+c.name} aria-pressed={liked} onClick={()=>{
            const updated=liked?fav.filter(id=>id!==c.id):[...fav,c.id];
            setFav(updated);write('diwana:favorites',updated)
@@ -96,6 +103,15 @@ export function Catalog({categories,favorites=false,pick,random,next,teams,activ
      })}
     </div></section>
   })}
+  <dialog ref={help} dir="rtl" className="dw-dialog dw-explain" aria-labelledby="dw-info-heading" aria-describedby="dw-info-body"
+    onClose={()=>setInfo(null)} onClick={e=>{if(e.target===e.currentTarget)help.current?.close()}}>
+    {info&&<section>
+     <div className="dw-heading"><h2 id="dw-info-heading" dir="auto">{info.name}</h2>
+      <button type="button" aria-label="إغلاق الشرح" onClick={()=>help.current?.close()}><X/></button>
+     </div>
+     <p id="dw-info-body">{categoryHelp(info)}</p>
+    </section>}
+  </dialog>
   {pick&&<footer className="dw-next"><b>اخترتوا {selected.length.toLocaleString('ar-EG')} من ٤</b>
     <div>{[0,1,2,3].map(i=><i key={i} data-active={!!selected[i]}/>)}</div>
     <button className="dw-primary" disabled={selected.length!==4} onClick={next}>

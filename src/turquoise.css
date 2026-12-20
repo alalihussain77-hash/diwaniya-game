@@ -225,3 +225,11 @@ html[data-theme=light] .drafting:not(:has(.dw-owners)) .dw-next{
  html[data-theme=light] .drafting:has(.dw-owners) .dw-group:nth-of-type(2){margin-top:18px}
  html[data-theme=light] .drafting:has(.dw-owners) .dw-next{order:2;position:sticky;top:140px;bottom:auto;right:auto;transform:none;width:max-content;margin:28px auto}
 }
+
+.dw-tile .dw-info,.dw-explain button{display:grid;place-items:center;width:40px;height:40px;flex:none;color:var(--dw);border-radius:50%}
+.dw-tile .dw-info{position:absolute;right:5px;top:2px}
+.dw-info:hover,.dw-explain button:hover{background:var(--line)}
+.dw-info:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+.dw-tile .dw-chosen{right:50%;transform:translateX(50%);max-width:calc(100% - 86px)}
+.dw-tile .dw-chosen svg{flex:none}
+.dw-explain p{font-size:18px;text-align:right}
