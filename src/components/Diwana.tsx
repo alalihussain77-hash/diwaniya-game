@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import {categoryHelp} from './categoryHelp';
 import {ThemeSwitch,read,write} from '../Theme';
 import React, {useState,useRef,useEffect} from 'react';
@@ -57,6 +58,12 @@ export function Home({categories,uid,account,balance,signOut,start,sound,toggle}
  </div>
 }
 
+export function StartGameBar({start}:{start:()=>void}){
+ return createPortal(<footer dir="rtl" className="dw-next dw-start">
+   <button className="dw-primary" type="button" onClick={start}>ابدأ اللعب<ArrowLeft size={19}/></button>
+ </footer>,document.body);
+}
+
 type Props={categories:Category[];favorites?:boolean;pick?:(category:Category)=>void;random?:()=>void;next?:()=>void;teams?:Team[];active?:string;change?:(id:'team1'|'team2')=>void};
 export function Catalog({categories,favorites=false,pick,random,next,teams,active,change}:Props){
  const [info,setInfo]=useState<Category|null>(null);
@@ -112,10 +119,11 @@ export function Catalog({categories,favorites=false,pick,random,next,teams,activ
      <p id="dw-info-body">{categoryHelp(info)}</p>
     </section>}
   </dialog>
-  {pick&&<footer className="dw-next"><b>اخترتوا {selected.length.toLocaleString('ar-EG')} من ٤</b>
+  {pick&&change&&selected.length===4&&teams?.every(team=>team.selectedSpecificCategories.length===2)&&next&&<StartGameBar start={next}/>}
+  {pick&&!change&&<footer className="dw-next"><b>اخترتوا {selected.length.toLocaleString('ar-EG')} من ٤</b>
     <div>{[0,1,2,3].map(i=><i key={i} data-active={!!selected[i]}/>)}</div>
     <button className="dw-primary" disabled={selected.length!==4} onClick={next}>
-    {change?'شغل التحدي والأسئلة (4/4)!':'يلا للفئات الخاصة (4/4)'}<ArrowLeft size={17}/></button>
+    يلا للفئات الخاصة (4/4)<ArrowLeft size={17}/></button>
   </footer>}
  </div>
 }

@@ -1,4 +1,4 @@
-import {Catalog} from './Diwana';
+import {Catalog,StartGameBar} from './Diwana';
 import {useDark} from '../Theme';
 import React, { useState } from 'react';
 import { Category, Team } from '../types';
@@ -107,7 +107,7 @@ export const SpecificCategoryDraft: React.FC<SpecificCategoryDraftProps> = ({
     <Catalog teams={[team1,team2]} pick={handleCategoryClick} categories={specificCategories} random={handleAutoSelectSpecific} next={handleStartGameClick} active={activeTeamId} change={setActiveTeamId}/>
   </>;
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6 animate-fadeIn font-['Cairo',sans-serif] text-white">
+    <div className="max-w-7xl mx-auto px-4 pt-6 pb-28 space-y-6 animate-fadeIn font-['Cairo',sans-serif] text-white">
       {/* Clean Header Banner */}
       <div className="bg-slate-900/90 border border-amber-500/20 rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xl">
         <div>
@@ -221,20 +221,7 @@ export const SpecificCategoryDraft: React.FC<SpecificCategoryDraftProps> = ({
           </div>
         </div>
 
-        {/* Start Game Button */}
-        <button
-          onClick={handleStartGameClick}
-          disabled={!isDraftComplete}
-          className={`px-7 py-3.5 rounded-2xl font-black text-sm sm:text-base shadow-xl transition-all flex items-center justify-center gap-2.5 shrink-0 ${
-            isDraftComplete
-              ? 'bg-gradient-to-l from-amber-400 via-amber-500 to-yellow-600 text-slate-950 hover:scale-105 active:scale-95 cursor-pointer shadow-amber-500/30 animate-pulse'
-              : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-60'
-          }`}
-        >
-          <Sparkles className={`w-5 h-5 ${isDraftComplete ? 'text-amber-950' : 'text-slate-600'}`} />
-          <span>{isDraftComplete ? 'شغل التحدي والأسئلة (4/4)!' : `اختر فئتين لكل فريق للبدء (${totalSpecificSelected}/4)`}</span>
-          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-        </button>
+        {isDraftComplete&&<StartGameBar start={handleStartGameClick}/>}
       </div>
     </div>
   );
