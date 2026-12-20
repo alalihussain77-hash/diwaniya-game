@@ -1,3 +1,4 @@
+import {clueFamilies} from "../data/quizExpansion";
 import { Category, Question } from '../types';
 import { doc, getDoc, setDoc, arrayUnion } from 'firebase/firestore';
 import { db, auth } from '../lib/firebase';
@@ -280,13 +281,17 @@ export function getFreshQuestionsForCategory(
 
   targetPoints.forEach((pts) => {
     // Try to find an available question matching target points that hasn't been selected yet for this board
+    const freshTopic = (q: Question) => {
+      const topic=clueFamilies.get(q.id);
+      return !topic || !selectedQuestions.some(prev=>clueFamilies.get(prev.id)===topic);
+    };
     let candidate = shuffledAvailable.find(
-      (q) => q && q.points === pts && !selectedIds.has(q.id)
+      (q) => q && q.points === pts && !selectedIds.has(q.id) && freshTopic(q)
     );
 
     // If no exact point match left, pick any remaining available question
     if (!candidate) {
-      candidate = shuffledAvailable.find((q) => q && !selectedIds.has(q.id));
+      candidate = shuffledAvailable.find(q=>q && !selectedIds.has(q.id) && freshTopic(q)) ?? shuffledAvailable.find(q=>q && !selectedIds.has(q.id) && q.points===pts) ?? shuffledAvailable.find(q=>q && !selectedIds.has(q.id));
     }
 
     // Fallback to pool if exhausted in current draw

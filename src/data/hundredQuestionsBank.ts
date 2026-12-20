@@ -1,3 +1,4 @@
+import {extraPools} from "./quizExpansion";
 import { Question } from '../types';
 import { persistentStorage } from '../utils/persistentStorage';
 import { INITIAL_CATEGORIES } from './categories';
@@ -1052,7 +1053,7 @@ export function applyCategoryCustomizations(catId: string, baseQuestions: Questi
 }
 
 export function get100CategoryQuestions(catId?: string, catName?: string): Question[] {
-  const baseList = getBase100CategoryQuestions(catId, catName);
+  const baseList = extraPools.get(catId || '') ?? getBase100CategoryQuestions(catId, catName);
   return applyCategoryCustomizations(String(catId || ''), baseList);
 }
 

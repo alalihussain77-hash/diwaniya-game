@@ -1,3 +1,4 @@
+import {additions, extraPools} from "./quizExpansion";
 import { Category } from "../types";
 import { sports100Questions } from "./sportsQuestions";
 import { riddles100Questions } from "./riddlesQuestions";
@@ -30,7 +31,7 @@ import {
   walaKelmaMediaQuestions
 } from "./walaKelmaQuestions";
 
-export const INITIAL_CATEGORIES: Category[] = [
+const originalCategories: Category[] = [
   {
     "id": "gen-history",
     "name": "تاريخ",
@@ -4275,4 +4276,9 @@ export const INITIAL_CATEGORIES: Category[] = [
       }
     ]
   }
+];
+
+export const INITIAL_CATEGORIES: Category[] = [
+  ...originalCategories.filter(c => !extraPools.has(c.id)),
+  ...additions,
 ];

@@ -1,3 +1,4 @@
+import {coverSymbols} from '../data/quizExpansion';
 import React, { useEffect, useRef } from 'react';
 import './category-cover.css';
 
@@ -143,7 +144,10 @@ const art:Record<string,Art>={
 };
 
 export function CategoryCover({id}:{id:string}){
- const [theme,scene,subject]=art[id] ?? art['gen-knowledge'];
+ const mark=coverSymbols[id];
+ const palette=Object.keys(colors) as Theme[];
+ const generated:Art=[palette[Array.from(id).reduce((n,c)=>n+c.charCodeAt(0),0)%palette.length],'studio',<g className='cc-hover'><circle cx='120' cy='70' r='51' fill={ivory} /><text x='120' y='92' fontSize='63' textAnchor='middle'>{mark}</text></g>];
+ const [theme,scene,subject]=art[id] ?? (mark?generated:art['gen-knowledge']);
  const [top,bottom]=colors[theme];
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{

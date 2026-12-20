@@ -1,3 +1,4 @@
+import {clipIds,extraPools,photoIndex,fallbackFlags} from '../data/quizExpansion';
 import React, { useState, useEffect } from 'react';
 import { Category, Question, Team } from '../types';
 import { Clock, CheckCircle2, X, Eye, ArrowLeft, Zap, VolumeX, Repeat, PhoneCall, ShieldAlert, AlertTriangle, Flag, Image as ImageIcon, Smartphone, QrCode, RotateCcw } from 'lucide-react';
@@ -105,6 +106,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
 
   // Robust image resolver ensuring an image is always displayed with accurate matching
   const resolveFallbackImage = (): string | null => {
+    if(extraPools.has(category.id)) return question.imageUrl || null;
     const catId = (category?.id || '').toLowerCase();
     const catName = (category?.name || '').toLowerCase();
     const qId = (question.id || '').toLowerCase();
@@ -175,20 +177,29 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   };
 
   const effectiveImageUrl = resolveFallbackImage();
+  const clip=clipIds.get(question.id);
+  const photo=photoIndex.get(question.id);
+  const [badPhoto,setBadPhoto]=useState("");
+  const [badFlag,setBadFlag]=useState("");
+  const isOutfit=category.id.startsWith("plus-looks-");
+  const isPoster=category.id.startsWith("plus-poster");
+  const isLogo=category.id==="gen-logos"||category.id==="plus-crests";
+  const flag=fallbackFlags.get(question.id);
+  const external=photo && badPhoto!==photo?photo:undefined;
 
   // Question Image: explicit imageUrl or fallback
-  const questionImageUrl = 
+  const questionImageUrl = external ?? (
     question.imageUrl && question.imageUrl.trim() !== '' && !question.hideImageUntilAnswer
       ? normalizeImageSrc(question.imageUrl)
-      : normalizeImageSrc(effectiveImageUrl);
+      : normalizeImageSrc(effectiveImageUrl));
 
   // Answer image resolution: explicit answerImageUrl or question image fallback
-  const answerImageUrl = 
+  const answerImageUrl = external ?? (
     question.answerImageUrl && question.answerImageUrl.trim() !== ''
       ? normalizeImageSrc(question.answerImageUrl)
       : question.imageUrl && question.imageUrl.trim() !== ''
       ? normalizeImageSrc(question.imageUrl)
-      : normalizeImageSrc(effectiveImageUrl);
+      : normalizeImageSrc(effectiveImageUrl));
 
   // Visual check: true if image exists or category is visual
   const isVisual = Boolean(
@@ -477,16 +488,24 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   "{cleanQuestionText(question.question || question.questionText || '')}"
                 </p>
 
+                {clip && !showAnswer && <div className="mx-auto max-w-md w-full">
+                  <iframe key={clip} title="مقطع السؤال" className="w-full aspect-video rounded-xl" src={"https://www.youtube-nocookie.com/embed/"+clip+"?rel=0"} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+                  <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={"https://www.youtube.com/watch?v="+clip}>فتح المقطع على يوتيوب</a>
+                </div>}
                 {/* 2. Image / Visual Representation UNDER Question Text */}
                 {isVisual && (
                   <div className="w-full flex justify-center items-center my-2 max-h-40 sm:max-h-48 overflow-hidden rounded-xl bg-slate-950/90 p-2 border border-slate-700/60 shadow-xl">
-                    {questionImageUrl ? (
+                    {flag && badFlag===question.id ? <span style={{filter:"grayscale(1)",fontSize:100}}>{flag}</span> : questionImageUrl ? (
                       <img
                         src={questionImageUrl}
+                        referrerPolicy="no-referrer"
+                        style={flag ? {filter:"grayscale(1)"} : external && isOutfit ? {clipPath:"inset(34% 0 0)", transform:"scale(1.35) translateY(-13%)"} : external && isPoster ? {clipPath:"inset(23% 0 32%)", transform:"scale(1.9)"} : external && isLogo ? {background:"white",padding:8} : undefined}
                         alt="صورة السؤال"
                         className="max-h-36 sm:max-h-44 w-auto max-w-full block mx-auto object-contain my-1 rounded shadow-lg"
                         loading="eager"
                         onError={(e) => {
+                          if(external){setBadPhoto(external);return;}
+                          if(flag){setBadFlag(question.id);return;}
                           const target = e.currentTarget;
                           if (target.parentElement) target.parentElement.style.display = 'none';
                         }}
@@ -602,14 +621,17 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
               </div>
 
               {/* Show Answer Image only if provided */}
-              {answerImageUrl && (
+              {flag && badFlag===question.id ? <span style={{fontSize:100}}>{flag}</span> : answerImageUrl && (
                 <div className="flex justify-center items-center my-2 max-h-36 sm:max-h-48 overflow-hidden rounded-xl bg-slate-950/90 p-2 border border-emerald-500/50 shadow-xl">
                   <img
+                    style={isLogo?{background:"white",padding:8}:undefined}
                     src={answerImageUrl}
                     alt="صورة الإجابة"
                     referrerPolicy="no-referrer"
                     className="max-h-32 sm:max-h-44 max-w-full object-contain rounded-lg drop-shadow-lg"
                     onError={(e) => {
+                          if(external){setBadPhoto(external);return;}
+                          if(flag){setBadFlag(question.id);return;}
                       const target = e.currentTarget;
                       if (target.parentElement) {
                         target.parentElement.style.display = 'none';
