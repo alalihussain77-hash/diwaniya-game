@@ -1,4 +1,5 @@
-import {clipIds,extraPools,photoIndex,fallbackFlags} from '../data/quizExpansion';
+import {VisualPrompt,hasVisualPrompt} from './VisualPrompt';
+import {clipIds,extraPools,photoIndex} from '../data/quizExpansion';
 import React, { useState, useEffect } from 'react';
 import { Category, Question, Team } from '../types';
 import { Clock, CheckCircle2, X, Eye, ArrowLeft, Zap, VolumeX, Repeat, PhoneCall, ShieldAlert, AlertTriangle, Flag, Image as ImageIcon, Smartphone, QrCode, RotateCcw } from 'lucide-react';
@@ -180,11 +181,9 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   const clip=clipIds.get(question.id);
   const photo=photoIndex.get(question.id);
   const [badPhoto,setBadPhoto]=useState("");
-  const [badFlag,setBadFlag]=useState("");
+  const visual=hasVisualPrompt(category.id,question);
   const isOutfit=category.id.startsWith("plus-looks-");
-  const isPoster=category.id.startsWith("plus-poster");
-  const isLogo=category.id==="gen-logos"||category.id==="plus-crests";
-  const flag=fallbackFlags.get(question.id);
+  const isLogo=category.id==="plus-crests";
   const external=photo && badPhoto!==photo?photo:undefined;
 
   // Question Image: explicit imageUrl or fallback
@@ -421,6 +420,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
           )}
 
           {/* Question Box */}
+          {!(visual && showAnswer) && (
           <div
             className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-800/90 via-slate-900 to-slate-950 border-2 text-center space-y-2 sm:space-y-3 shadow-inner transition-all ${
               activeTurnTeamId === 'team1'
@@ -428,7 +428,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                 : 'border-blue-500/50 shadow-blue-950/40 ring-1 ring-blue-500/20'
             }`}
           >
-            {isWalaKelma ? (
+            {visual ? <VisualPrompt category={category.id} question={question} reveal={false}/> : isWalaKelma ? (
               <div className="flex flex-col items-center justify-center space-y-2 sm:space-y-2.5 py-0.5 animate-fadeIn">
                 {/* 1. Clear Header Prompt Text */}
                 <div className="flex items-center justify-center gap-1.5">
@@ -495,17 +495,17 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                 {/* 2. Image / Visual Representation UNDER Question Text */}
                 {isVisual && (
                   <div className="w-full flex justify-center items-center my-2 max-h-40 sm:max-h-48 overflow-hidden rounded-xl bg-slate-950/90 p-2 border border-slate-700/60 shadow-xl">
-                    {flag && badFlag===question.id ? <span style={{filter:"grayscale(1)",fontSize:100}}>{flag}</span> : questionImageUrl ? (
+                    {questionImageUrl ? (
                       <img
                         src={questionImageUrl}
                         referrerPolicy="no-referrer"
-                        style={flag ? {filter:"grayscale(1)"} : external && isOutfit ? {clipPath:"inset(34% 0 0)", transform:"scale(1.35) translateY(-13%)"} : external && isPoster ? {clipPath:"inset(23% 0 32%)", transform:"scale(1.9)"} : external && isLogo ? {background:"white",padding:8} : undefined}
+                        style={external && isOutfit ? {clipPath:"inset(34% 0 0)", transform:"scale(1.35) translateY(-13%)"} : external && isLogo ? {background:"white",padding:8} : undefined}
                         alt="صورة السؤال"
                         className="max-h-36 sm:max-h-44 w-auto max-w-full block mx-auto object-contain my-1 rounded shadow-lg"
                         loading="eager"
                         onError={(e) => {
                           if(external){setBadPhoto(external);return;}
-                          if(flag){setBadFlag(question.id);return;}
+
                           const target = e.currentTarget;
                           if (target.parentElement) target.parentElement.style.display = 'none';
                         }}
@@ -524,6 +524,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
               </>
             )}
           </div>
+          )}
 
           {/* POWER-UPS BAR (Under Question Card - Hidden when answer is revealed) */}
           {!showAnswer && (
@@ -621,7 +622,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
               </div>
 
               {/* Show Answer Image only if provided */}
-              {flag && badFlag===question.id ? <span style={{fontSize:100}}>{flag}</span> : answerImageUrl && (
+              {visual ? <VisualPrompt category={category.id} question={question} reveal/> : answerImageUrl && (
                 <div className="flex justify-center items-center my-2 max-h-36 sm:max-h-48 overflow-hidden rounded-xl bg-slate-950/90 p-2 border border-emerald-500/50 shadow-xl">
                   <img
                     style={isLogo?{background:"white",padding:8}:undefined}
@@ -631,7 +632,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                     className="max-h-32 sm:max-h-44 max-w-full object-contain rounded-lg drop-shadow-lg"
                     onError={(e) => {
                           if(external){setBadPhoto(external);return;}
-                          if(flag){setBadFlag(question.id);return;}
+
                       const target = e.currentTarget;
                       if (target.parentElement) {
                         target.parentElement.style.display = 'none';

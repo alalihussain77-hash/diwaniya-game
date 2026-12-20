@@ -424,60 +424,9 @@ const songs=split(
     'يا أنا يا مفيش:تامر حسني'
   ].join('|'));
 extend('tunes',songs.map(([a,b])=>'منو غنى «'+a+'» بالنسخة المشهورة؟='+b).join('|'));
-const logos=split(
-  [
-    'تفاحة مقضومة:أبل',
-    'ثلاث خطوط مائلة على هيئة جبل:أديداس',
-    'علامة صح منحنية اسمها سووش:نايكي',
-    'حيوان يقفز فوق اسم شركة رياضية ألمانية:بوما',
-    'تمساح أخضر على قميص بولو:لاكوست',
-    'حلقات متداخلة عددها أربع على مقدمة السيارة:أودي',
-    'نجمة ثلاثية داخل دائرة:مرسيدس',
-    'مروحة دائرية بالأزرق والأبيض من بافاريا:بي إم دبليو',
-    'حصان أسود واقف على خلفية صفراء بسيارة إيطالية:فيراري',
-    'ثور ذهبي داخل درع أسود:لامبورغيني',
-    'ثلاث ماسات حمراء:ميتسوبيشي',
-    'ثلاث بيضاويات متداخلة على سيارة يابانية:تويوتا',
-    'حرف H مائل داخل شكل بيضاوي كوري:هيونداي',
-    'ست نجوم فضية داخل شكل أزرق بيضاوي:سوبارو',
-    'أسد فرنسي على درع سيارة:بيجو',
-    'معين هندسي مجوف على سيارة فرنسية:رينو',
-    'حرفا V وW فوق بعض داخل دائرة:فولكس فاغن',
-    'قوسان ذهبيان على شكل M:ماكدونالدز',
-    'كولونيل بنظارة وربطة سوداء ودجاج مقلي:كنتاكي',
-    'حورية بحر بتاج داخل دائرة خضراء:ستاربكس',
-    'قطعة دومينو حمراء وزرقاء:دومينوز',
-    'اسم مطعم بين نصفي خبزة برغر:برغر كينغ',
-    'قبعة حمراء فوق اسم مطعم بيتزا:بيتزا هت',
-    'سهم مبتسم من A إلى Z:أمازون',
-    'أربع مربعات ملونة على شكل نافذة:مايكروسوفت',
-    'حرف G متعدد الألوان لمحرك بحث:غوغل',
-    'ثعلب يلتف حول كرة في شعار متصفح:فايرفوكس',
-    'شبح أبيض على مربع أصفر:سناب شات',
-    'زر تشغيل أبيض داخل مستطيل أحمر:يوتيوب',
-    'ثلاث موجات سوداء على دائرة خضراء:سبوتيفاي',
-    'كاميرا بيضاء على تدرج وردي بنفسجي:إنستغرام',
-    'طائرة ورقية بيضاء في دائرة زرقاء:تيليجرام',
-    'سماعة هاتف بيضاء في فقاعة خضراء:واتساب',
-    'دب باندا أبيض وأسود لمنظمة حماية الطبيعة:WWF',
-    'صدفة صفراء بحدود حمراء على محطة وقود:شل',
-    'رجل مكون من إطارات بيضاء:ميشلان',
-    'تاج ذهبي بخمسة رؤوس لساعات سويسرية:رولكس',
-    'حرفا C متعاكسان ومتشابكان:شانيل',
-    'حرفا L وV متداخلان في عالم الأزياء:لويس فويتون',
-    'رأس ميدوسا الذهبي في الأزياء الإيطالية:فيرساتشي',
-    'عربة يجرها حصان في شعار دار أزياء فرنسية برتقالية:هيرمس',
-    'خمس حلقات ملونة متداخلة:الألعاب الأولمبية',
-    'كنغر أبيض على ذيل طائرة أحمر:كانتاس',
-    'مها عنابي على ذيل طائرة خليجية:الخطوط القطرية',
-    'طائر الكركي داخل دائرة لشركة ألمانية:لوفتهانزا',
-    'نخلة وسيفان متقاطعان لدولة خليجية:السعودية',
-    'صقر يحتضن سفينة بوم وشعار دولة خليجية:الكويت',
-    'عصفور أزرق لمنصة قبل تغيير اسمها إلى إكس:تويتر',
-    'ثعبانان أزرق وأصفر متداخلان للغة برمجة:بايثون',
-    'بطريق اسمه تكس لنظام تشغيل:لينكس'
-  ].join('|'));
-add('general','logos','شعارات','🏷️',logos.map(([a,b])=>'شعار منو فيه '+a+'؟='+b).join('|'),'تعرف على الشركة أو الجهة من تفاصيل شعارها');
+import {brandMarks} from './brandMarks';
+import {wordSounds,filmSounds} from './rebus';
+add('general','logos','شعارات','🏷️',brandMarks.map(([name])=>'شنو اسم هذا الشعار؟='+name).join('|'),'تعرف على الاسم من الشعار');
 const flags=split(
   [
     'اليابان:القرص بالوسط:أحمر:jp',
@@ -531,63 +480,8 @@ const flags=split(
     'إندونيسيا:النصف العلوي:أحمر:id',
     'سنغافورة:النصف العلوي:أحمر:sg'
   ].join('|'));
-add('visual','color','لون الصورة','🎨',flags.map(([c,p,a])=>'علم '+c+'، شنو لون '+p+' بالصورة الأصلية؟='+a).join('|'),'حدد اللون الناقص وشوف العلم بألوانه بعد كشف الجواب',flags.map(r=>'https://flagcdn.com/w640/'+r[3]+'.png'));
-const puzzles=split(
-  [
-    '☀️+🌻:دوار الشمس',
-    '🌊+⭐:نجم البحر',
-    '👁️+🐪:عين الجمل',
-    '🦷+🪥:فرشاة أسنان',
-    '🏠+🕷️:بيت العنكبوت',
-    '🔑+🚗:مفتاح السيارة',
-    '🐘+🦷:ناب الفيل',
-    '🌙+🍯:شهر العسل',
-    '💧+🌹:ماء الورد',
-    '🚪+🔔:جرس الباب',
-    '🌽+🔥:فشار',
-    '☕+🧊:قهوة مثلجة',
-    '💻+🖱️:فأرة الكمبيوتر',
-    '🌊+🐎:فرس البحر',
-    '☁️+⚡+🌧️:عاصفة رعدية',
-    '⛰️+🔥:بركان',
-    '🌈+🌧️:قوس قزح',
-    '🥅+⚽:هدف',
-    '🎂+🕯️+🎁:عيد ميلاد',
-    '🎓+📜:تخرج',
-    '📚+🐛:دودة الكتب',
-    '👑+🌳:تاج الشجرة',
-    '🏜️+🚢:سفينة الصحراء أو الجمل',
-    '🦁+👑:ملك الغابة',
-    '🚗+🏁:سباق سيارات',
-    '🏊+🏅:سباحة',
-    '🧤+🥅:حارس المرمى',
-    '🧊+⛸️:تزلج على الجليد',
-    '🐝+🏠:خلية نحل',
-    '👟+🐎:حدوة حصان',
-    '🍋+🧃:عصير ليمون',
-    '🏝️+🌴:جزيرة استوائية',
-    '🌍+🏆:كأس العالم',
-    '⏰+🔔:ساعة منبه',
-    '🌊+🧂:ملح البحر',
-    '🐟+🎣:صيد السمك',
-    '🦈+🦷:سن القرش',
-    '🌲+🍎:شجرة التفاح',
-    '🧑‍🚀+🌕:رائد فضاء على القمر',
-    '🌃+🦉:بومة الليل',
-    '🎤+📻:إذاعة',
-    '🔍+🕵️:تحقيق أو تحر',
-    '🕰️+💰:الوقت من ذهب',
-    '✋+✋+👏:تصفيق',
-    '💡+🧠:فكرة',
-    '🔥+🚒:إطفاء حريق',
-    '🌱+💧:ري النباتات',
-    '🚦+🔴:قف',
-    '🔒+🔢:قفل بالأرقام',
-    '📷+🤳:صورة سيلفي'
-  ].join('|'));
-add('visual','puzzle','خمن الصورة','🧩',puzzles.map(([s,a])=>'شنو الكلمة أو المعنى اللي يجمع هالرموز؟ '+s+'='+a).join('|'),'اربط الرموز ببعض واستنتج المقصود');
-
-
+add('visual','color','لون الصورة','🎨',flags.map(([c,p,a])=>'علم '+c+'، شنو لون '+p+' بالصورة الأصلية؟='+a).join('|'),'حدد لون الجزء الرمادي');
+bank('visual','puzzle','خمن الصورة','🧩',wordSounds,'انطق الرموز بالترتيب وركب الجواب من أصواتها');
 // Interleave different facts before assigning the three board levels.
 type Pair=[string,string];
 function bank(group:Group,key:string,name:string,symbol:string,items:Pair[],description?:string){
@@ -2079,37 +1973,7 @@ const filmEmoji=
     '🟩 🚶 ⚖️',
     '🐯 🛶 🌊'
   ].join('|').split('|');
-const moreRebus=split(
-  [
-    '🦈 🌊 🛥️:Jaws',
-    '👻 🚫 🚗:Ghostbusters',
-    '🐝 🎬:Bee Movie',
-    '🐼 🥋:Kung Fu Panda',
-    '🚗 🏁 🏆:Cars',
-    '👠 🎃 🕛:Cinderella',
-    '❄️ 👭 ⛄:Frozen',
-    '🏴‍☠️ ⚓ 🏝️:Pirates of the Caribbean',
-    '🐒 🦍 🏙️:King Kong',
-    '👽 🚲 🌕:E.T.',
-    '👨‍🚀 🍿 🌌 ⚔️:Star Wars',
-    '💍 🌋 🧙:The Lord of the Rings',
-    '🧙 ⚡ 🦉:Harry Potter',
-    '🧞 🪔 🕌:Aladdin',
-    '📓 💑 🌧️:The Notebook',
-    '🎹 🌃 💃:La La Land',
-    '🦇 🌃 🃏:The Dark Knight',
-    '🐘 🪶 🎪:Dumbo',
-    '✈️ 🕶️ 💨:Top Gun',
-    '🍫 🏭 🎫:Charlie and the Chocolate Factory',
-    '🚕 🗽 🪞:Taxi Driver',
-    '🛏️ 🏨 ❄️ 🪓:The Shining',
-    '👽 📞 🔪:Scream',
-    '🥊 🏃 🪜:Rocky',
-    '🤫 👂 🌽:A Quiet Place'
-  ].join('|'));
-bank('film','guess-film','خمن الفيلم الأجنبي','🍿',[...filmEmoji.map((s,i)=>[s,cinema[i][0]]),...moreRebus].map(([s,m])=>['شنو الفيلم اللي توحي فيه هالرموز؟ '+s,m]));
-
-
+bank('film','guess-film','خمن الفيلم الأجنبي','🍿',filmSounds,'اقرأ الرموز بالإنجليزي من اليسار لليمين');
 const crestFacts=split(
   [
     'ريال مدريد:Real_Madrid_CF:تاج وشريط مائل وحروف متشابكة في دائرة من مدريد',
@@ -2218,68 +2082,10 @@ const youth=
     'دانوبيو'
   ].join('|').split('|');
 bank('ball','academy','لاعبين صغار','🧒',players.map(([name,c,,,d,no,y],i)=>['منو اللاعب اللي لعب في بداياته مع '+youth[i]+' ولبس رقم '+no+' مع '+c+' بمونديال '+y+'؟',name]),'تعرف على اللاعب من نادي البدايات ورقمه في المنتخب');
-const emojis=
-  [
-    '🐐 🔟 🌴',
-    '7️⃣ 🇵🇹 👑',
-    '🇧🇷 🕺 🗼',
-    '🐢 🇫🇷 ⚡',
-    '🇭🇷 🎼 🥇',
-    '🇺🇾 🦷 9️⃣',
-    '🇪🇬 👑 🔴',
-    '🇸🇳 🦁 🔴',
-    '🇵🇱 9️⃣ 🔵🔴',
-    '🇫🇷 🥇 🐯',
-    '🇫🇷 7️⃣ 💃',
-    '🇫🇷 6️⃣ 🦓',
-    '🇫🇷 🦊 🏃',
-    '🇫🇷 9️⃣ 🔴⚫',
-    '🇫🇷 🧤 🐓',
-    '🇦🇷 👼 ❤️',
-    '🇦🇷 🕷️ 🏆',
-    '🇦🇷 🧤 23',
-    '🇦🇷 🎭 🐺',
-    '🇦🇷 ⏱️ 93:20',
-    '🇪🇸 8️⃣ 🇶🇦',
-    '🇪🇸 🍷 🇯🇵',
-    '🇪🇸 7️⃣ 🦇',
-    '🇪🇸 9️⃣ 🔴',
-    '🇪🇸 15 🟥',
-    '🇪🇸 🎯 🇩🇪',
-    '🇪🇸 3️⃣ 🛡️',
-    '🇩🇪 🎯 ⚪',
-    '🇩🇪 👀 🔴',
-    '🇩🇪 🤸 🥅',
-    '🇩🇪 19 🏆',
-    '🇩🇪 7️⃣ 🐷',
-    '🇫🇷 🔟 🪄',
-    '🇫🇷 12 🔫',
-    '🇬🇧 7️⃣ 🎯',
-    '🏴 1️⃣0️⃣ 👹',
-    '🦁 9️⃣ 🇩🇪',
-    '🏴 22 🙌',
-    '🏴 💷 ⚡',
-    '🐉 🏌️ ⚪',
-    '🇧🇷 5️⃣ 🛡️',
-    '🇧🇷 🤙 🪄',
-    '🇧🇷 9️⃣ 🦷',
-    '🇧🇷 🥇 🔴⚫',
-    '🇲🇦 2️⃣ 🗼',
-    '🇲🇦 7️⃣ 🪄',
-    '🇰🇷 7️⃣ 📸',
-    '🇧🇪 🎯 🩵',
-    '🇧🇪 🔟 🔵',
-    '🇺🇾 🏹 🗼'
-  ].join('|').split('|');
-bank('ball','ai','AI كروية','🧠',players.map(([n,c,a,b,d],i)=>['منو اللاعب المقصود؟ '+emojis[i]+' • لعب في '+b+' و'+d,n]),'ألغاز مرسومة بالرموز وتلميحات عن الأندية');
+
 const stagePosters=credits.slice(0,11).flat().slice(0,50);
-const posters=[...cinema.map(([name,clue,actor],i)=>[name,actor,filmEmoji[i]]),...classicMovies.map(([m,d],i)=>[m,d,['✈️','📰','🏨','⚙️','🎩','🚕','🦈','🪐','🏜️','⚔️','🤠','🚀','🤖','🎬','⚖️','🏥','🥊','🎓','🔑','🦅','🚲','🇮🇹','♟️','🐎','🚇'][i]])];
-const posterArt=(i:number,mark:string,line:string,by:string)=>{
- const hue=(i*67+157)%360;
- return svg('<rect width="600" height="320" fill="hsl('+hue+',55%,20%)"/><circle cx="300" cy="83" r="143" fill="hsl('+hue+',48%,32%)"/><path d="M0 0L180 320H0ZM600 0L420 320H600Z" fill="#090c25" opacity=".42"/><rect x="13" y="13" width="574" height="294" fill="none" stroke="#ffc85a" stroke-width="3"/><g fill="white" text-anchor="middle" font-weight="bold" font-family="sans-serif"><text x="300" y="111" font-size="64">'+mark+'</text><text x="300" y="186" font-size="32" fill="#ffcf6a">'+line+'</text><text x="300" y="252" font-size="24">'+by+'</text></g>');
-};
-add('stage','poster-stage','بوستر مسرح كبار','🎟️',stagePosters.map(({name,year,cast})=>'شنو اسم المسرحية من سنة العرض والأبطال؟ '+year+' • '+cast[0][0]+' و'+cast[1][0]+'='+name).join('|'),'بوسترات مصممة للعبة، مع سنة العرض والأبطال',stagePosters.map(({name,year,cast},i)=>posterArt(i,'🎭',year+' • '+name.replace(/[^\s]/gu,'ـ'),cast.slice(0,2).map(r=>r[0]).join(' • '))));
-add('film','poster','بوستر فيلم أجنبي','🎟️',posters.map(([name,who],i)=>'شنو الفيلم من تصميم البوستر؟ '+(i<25?'من أبطاله ':'من إخراج ')+who+'='+name).join('|'),'بوسترات خاصة باللعبة مع تلميح لاسم الفيلم',posters.map(([name,who,s],i)=>posterArt(i,s,name.replace(/[a-z]/gi,(c,n)=>!n||name[n-1]===' '?c:'_'),who)));
+bank('stage','poster-stage','بوستر مسرح كبار','🎟️',stagePosters.map(({name}):Pair=>['شنو اسم المسرحية؟',name]));
+bank('film','poster','بوستر فيلم أجنبي','🎟️',[...cinema,...classicMovies].map(([name]):Pair=>['شنو اسم الفيلم؟',name]));
 const costumeColors=['#e4b642','#4a80c4','#30394c','#fff2e0','#a93839','#407c71'];
 function costume(i:number,mark:string,clue:string){
  const c=costumeColors[i%6];
@@ -2337,15 +2143,15 @@ wardrobe(true);wardrobe(false);
 
 import {photos} from './quizPhotos';
 export const photoIndex=new Map<string,string>();
-export const fallbackFlags=new Map<string,string>();
+export const flagCodes=flags.map(row=>row[3]);
 export const clueFamilies=new Map<string,string>();
-const sets:Record<string,string>={'plus-ai':'ai','plus-looks-en':'f','plus-looks-ar':'b','plus-academy':'a','plus-poster-stage':'s','plus-poster':'p','gen-logos':'l','plus-crests':'c'};
+const sets:Record<string,string>={'plus-looks-en':'f','plus-looks-ar':'b','plus-academy':'a','plus-crests':'c'};
 for(const cat of additions){
  const prefix=sets[cat.id];
  cat.questions.forEach((q,i)=>{
    const n=cat.id.startsWith('plus-looks-')?i%25:i;
    if(prefix && photos[prefix+n])photoIndex.set(q.id,photos[prefix+n]);
-   if(cat.id==='plus-color')fallbackFlags.set(q.id,flags[i][3].toUpperCase().split('').map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join(''));
+
    const clip=clipIds.get(q.id);
    if(clip)clueFamilies.set(q.id,clip);
    else if(prefix)clueFamilies.set(q.id,prefix+n);
