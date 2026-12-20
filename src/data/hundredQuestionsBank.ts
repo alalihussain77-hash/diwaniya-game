@@ -1,3 +1,4 @@
+import {productCard} from './productMedia';
 import {extraPools} from "./quizExpansion";
 import { Question } from '../types';
 import { persistentStorage } from '../utils/persistentStorage';
@@ -1583,7 +1584,7 @@ function getBase100CategoryQuestions(catId?: string, catName?: string): Question
     }
 
     if (id === 'gen-products' || id === 'products' || name.includes('منتجات')) {
-      return Array.isArray(products100Questions) ? products100Questions : [];
+      return Array.isArray(products100Questions) ? products100Questions.map(productCard) : [];
     }
 
     if (

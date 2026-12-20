@@ -1,3 +1,8 @@
+import {Pitch,QuizPhoto} from './QuizPicture';
+import {appImage} from '../data/appIcons';
+import {productPhotos} from '../data/productMedia';
+import {youthPhotos} from '../data/youthPhotos';
+import {photoIndex} from '../data/quizExpansion';
 import React, {useState} from 'react';
 import {brandArt} from '../data/brandMarks';
 import {flagArt} from '../data/flagArt';
@@ -5,8 +10,9 @@ import {posterSources} from '../data/posterSources';
 import {flagCodes} from '../data/quizExpansion';
 import type {Question} from '../types';
 
-const formats=['gen-logos','plus-color','plus-puzzle','plus-guess-film','plus-poster','plus-poster-stage'];
+const formats=['plus-academy','plus-formation','plus-apps','gen-logos','plus-color','plus-puzzle','plus-guess-film','plus-poster','plus-poster-stage'];
 export function hasVisualPrompt(id:string,q:Question){
+  if(id==='gen-products')return /^prod-\d{3}$/.test(q.id);
   return formats.includes(id) && q.id.startsWith(id+'-q') && /^([1-9]|[1-4]\d|50)$/.test(q.id.slice(id.length+2));
 }
 const frame:React.CSSProperties={display:'block',maxHeight:'min(34vh,260px)',maxWidth:'100%',height:'auto',margin:'auto',borderRadius:8};
@@ -28,7 +34,19 @@ export function VisualPrompt({category,question,reveal}:{category:string;questio
    {!reveal&&<p className="text-xl font-black">{question.question}</p>}
    <img alt={reveal?'صورة الإجابة':'صورة السؤال'} style={{...frame,background:'white',boxShadow:'0 0 0 1px #aab5bc'}} src={flagArt(flagCodes[i],reveal)} />
  </>;
+ if(category==='gen-products'){
+    const n=Number(question.id.split('-')[1]);
+    const remote=productPhotos[n];
+    const url=reveal?question.answerImageUrl:question.imageUrl;
+    const sources=Array.from(new Set([url,...(remote||[])].filter((v):v is string=>!!v&&!v.includes('products_thumb'))));
+    return <>{!reveal&&<p className="text-xl font-black">شنو اسم هالمنتج؟</p>}
+      <div key={question.id}><QuizPhoto sources={sources} mask={!reveal&&(!!remote||[3,7,11,15,21,29].includes(n))} reveal={reveal}/></div></>;
+ }
  if(reveal)return null;
+ if(category==='plus-apps')return <img alt="أيقونة التطبيق" style={{...frame,width:'min(31dvh,190px)',aspectRatio:'1',objectFit:'contain',background:'white',borderRadius:'22%',padding:8}} src={appImage(i)}/>;
+ if(category==='plus-formation')return <Pitch index={i}/>;
+ if(category==='plus-academy')return <div key={question.id}><QuizPhoto sources={Array.from(new Set([...(youthPhotos[i]||[]),photoIndex.get(question.id)||'']))}/></div>;
+
  if(category==='gen-logos')return <>
    <p className="text-xl font-black">شنو اسم هذا الشعار؟</p>
    <img alt="الشعار" src={brandArt(i)} style={{...frame,background:'white',padding:12}} />

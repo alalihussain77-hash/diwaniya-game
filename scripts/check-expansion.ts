@@ -1,3 +1,5 @@
+import {apps} from '../src/data/appIcons';
+import {lineups} from '../src/data/startingXI';
 import {brandArt} from "../src/data/brandMarks";
 import {flagArt} from "../src/data/flagArt";
 import {posterSources} from "../src/data/posterSources";
@@ -11,7 +13,7 @@ assert.equal(extraPools.size,74);
 for(const cat of additions){
  const pool=get100CategoryQuestions(cat.id,cat.name);
  assert.equal(pool.length,50,cat.name);
- assert.equal(new Set(pool.map((q,i)=>[cat.id==='gen-logos'?brandArt(i):cat.id==='plus-poster'?posterSources['p'+i][0]:cat.id==='plus-poster-stage'?posterSources['s'+i][0]:q.question,q.imageUrl,clipIds.get(q.id),photoIndex.get(q.id)].join('|'))).size,50,cat.name);
+ assert.equal(new Set(pool.map((q,i)=>[cat.id==='plus-apps'?apps[i][1]:cat.id==='plus-formation'?JSON.stringify(lineups[i].flags)+q.question:cat.id==='gen-logos'?brandArt(i):cat.id==='plus-poster'?posterSources['p'+i][0]:cat.id==='plus-poster-stage'?posterSources['s'+i][0]:q.question,q.imageUrl,clipIds.get(q.id),photoIndex.get(q.id)].join('|'))).size,50,cat.name);
  for(const points of [200,400,600])assert.ok(pool.filter(q=>q.points===points).length>=16);
  for(const q of pool){
  assert.ok(q.id&&!all.has(q.id));all.add(q.id);

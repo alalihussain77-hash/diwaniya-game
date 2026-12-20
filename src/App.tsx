@@ -19,6 +19,7 @@ import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { collection, addDoc, doc, updateDoc, increment, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './lib/firebase';
+import {get100CategoryQuestions} from './data/hundredQuestionsBank';
 import { GameStage, Category, Team, GameSettings, Question } from './types';
 import { INITIAL_CATEGORIES } from './data/categories';
 import { getRandomizedCategories, markQuestionAsUsed, syncUsedQuestionsFromFirestore } from './utils/questionBank';
@@ -132,7 +133,16 @@ export default function App() {
     try {
       const saved=JSON.parse(localStorage.getItem('diwaniya_active_game_session') || 'null');
       if (!saved || (saved.uid && saved.uid!==uid) || !saved.team1 || !saved.team2) return false;
-      if (saved.stage==='playing' && Array.isArray(saved.categories)) setCategories(saved.categories);
+      if (saved.stage==='playing' && Array.isArray(saved.categories)) setCategories(saved.categories.map((c:Category)=>{
+        // Keep points and turn history, but pair restored prompts with the current image and answer.
+        if(!['plus-apps','plus-formation','plus-academy','gen-products'].includes(c.id))return c;
+        const bank=new Map(get100CategoryQuestions(c.id,c.name).map(q=>[q.id,q]));
+        return {...c,questions:c.questions.map(q=>{
+          const current=bank.get(q.id);
+          return !current||q.isAnswered?q:{...q,question:current.question,correctAnswer:current.correctAnswer,
+            imageUrl:current.imageUrl,answerImageUrl:current.answerImageUrl};
+        })};
+      }));
       else if (saved.stage!=='ten' || !saved.matchId) return false;
       setHome(false);
       setStage(saved.stage);
